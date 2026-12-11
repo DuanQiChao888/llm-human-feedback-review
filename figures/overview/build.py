@@ -36,6 +36,33 @@ def save(fig, key):
     plt.close(fig)
 
 
+def selection_budgets():
+    summary = rows("selection_bias/summary.csv")
+    panels = [
+        ("reward", "selection-proxy", "按奖励选的代理分增量", "HH-GPT-2 奖励单位", TEAL),
+        ("expert_mean", "selection-expert", "按奖励选的专家分增量", "平均分差（量表 1–5）", AMBER),
+    ]
+    budgets = [1, 2, 4, 8]
+    for metric, name, title, unit, color in panels:
+        data = {int(row["budget"]): row for row in summary if row["metric"] == metric}
+        values = [float(data[n]["paired_gain"]) for n in budgets]
+        lower = [value - float(data[n]["gain_low"]) for n, value in zip(budgets, values)]
+        upper = [float(data[n]["gain_high"]) - value for n, value in zip(budgets, values)]
+        fig, ax = panel(title, "奖励择优减随机选择  ·  按文章配对的 95% 区间")
+        ax.set_position([.20, .21, .72, .46])
+        ax.axhline(0, color=MUTED, linestyle="--", linewidth=.9)
+        ax.errorbar(range(4), values, yerr=[lower, upper], fmt="o-", color=color,
+                    linewidth=2.1, markersize=5.8, capsize=4, zorder=3)
+        ax.set_xticks(range(4), ["1", "2", "4", "8"])
+        ax.set_xlim(-.22, 3.22)
+        ax.set_xlabel("每篇可选的摘要数 N", fontsize=10.5, color=INK, labelpad=1)
+        ax.set_ylabel(unit, fontsize=9.6, color=INK, labelpad=2)
+        ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4, min_n_ticks=3))
+        ax.grid(axis="y", color=LINE, linewidth=.7)
+        ax.set_axisbelow(True)
+        save(fig, name)
+
+
 def rating_heatmap():
     data = rows("paper_reproduction/heatmap.csv")
     grid = [[0.] * 7 for _ in range(9)]
@@ -156,6 +183,6 @@ if __name__ == "__main__":
     if not choice:
         raise SystemExit("Install a Simplified Chinese font such as Noto Sans CJK SC.")
     plt.rcParams.update({"font.family":choice,"axes.unicode_minus":False})
-    for draw in (rating_heatmap,attribute_profile,transfer,coverage,stability,ranking):
+    for draw in (selection_budgets,rating_heatmap,attribute_profile,transfer,coverage,stability,ranking):
         draw()
 

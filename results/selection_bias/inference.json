@@ -1,0 +1,22 @@
+{
+  "dataset_items": 1600,
+  "documents": 100,
+  "fixed_candidates": 800,
+  "excluded_source_suffix_documents": 70,
+  "clipped_candidate_summaries": 0,
+  "duplicate_model_inputs_within_pool": 0,
+  "nonunique_reward_values": 0,
+  "article_prefix_tokens_min": 137,
+  "article_prefix_tokens_max": 417,
+  "execution_platform": "Linux",
+  "python": "3.10.20",
+  "torch": "2.11.0+cu126",
+  "transformers": "4.41.2",
+  "cuda": "12.6",
+  "device": "CPU",
+  "dtype": "float32",
+  "checkpoint": "c0e0588f26668c4f95e63d5d309e9365afaeb9b8",
+  "batch_size": 8,
+  "torch_threads": 4,
+  "scoring_seconds": 609.31
+}

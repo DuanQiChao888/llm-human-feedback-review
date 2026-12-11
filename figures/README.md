@@ -11,12 +11,13 @@
 | [冻结模型与长度规则](../results/neural/length_vs_reward_zh.png) | 两个 HH 子集各 256 对 | [逐题得分与截断记录](../results/neural/pair_scores.csv) · [配对区间](../results/neural/metrics.json) |
 | [跨训练域比较](../results/comparison/domain_transfer.png) | 同样的测试回答对，按两个任务分别训练词项排序器 | [训练预算、分母及吻合率](../results/comparison/budget_transfer.csv) · [协议](../experiments/comparison/README.md) |
 | [训练样本重抽](../results/training_stability/domain_stability.png) | 8 种训练种子、3 种规模、2 个任务。分别计算训练极差和测试前文配对区间 | [按种子明细](../results/training_stability/by_seed.csv) · [重抽汇总](../results/training_stability/summary.csv) |
+| [选答预算与评价](../results/selection_bias/selection_curve.png) · [四项专家分](../results/selection_bias/expert_dimensions.png) | SummEval 的 100 篇新闻，每篇固定 8 个不同摘要。误差区间按新闻重抽 | [各预算数值](../results/selection_bias/summary.csv) · [选答与评分](../experiments/selection_bias/README.md) |
 
 [文献图版](papers/README.md) 区分作者原图和中文重绘，逐项登记署名、出处及许可。[文献图谱](../literature/README.md) 展示全部 24 篇研究的方法图。
 
 ## 重新绘制
 
-从仓库根目录运行。首页的六幅小图直接读取公开的 CSV，每幅链接到相应的全尺寸图。
+从仓库根目录运行。首页图直接读取公开的 CSV，每幅缩略图链接到相应的全尺寸图。
 
 ```bash
 python figures/draw_methods.py

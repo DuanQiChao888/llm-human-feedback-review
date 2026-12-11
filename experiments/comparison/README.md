@@ -40,6 +40,14 @@
 
 ## 从原始文件重跑
 
+如需核对上表，可直接在仓库根目录用 NumPy 重新汇总已发布的逐题预测。下面的步骤不需要 GPU 或模型下载。
+
+```bash
+python experiments/comparison/summarize.py
+python experiments/comparison/context_ablation.py
+python experiments/verify_results.py --results results/comparison
+```
+
 从仓库根目录运行。CPU 拟合和画图可在独立环境中执行 `python -m pip install -r experiments/comparison/requirements-cpu.txt`。GPU 推理需要带 CUDA 的 PyTorch、transformers、safetensors；记录中的设备为单张 RTX 3090，依赖版本见[运行记录](../../results/comparison/gpt2_run.json)。仓库中已有逐题 GPU 分数，直接运行汇总即可复算主表。
 
 ```bash

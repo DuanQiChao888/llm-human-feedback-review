@@ -22,3 +22,11 @@ __pycache__/
 /evidence/published/analysis.md
 *.docx
 *.tex
+*.doc
+*.ppt
+*.pptx
+*.zip
+*.pdf
+!/figures/**/*.pdf
+!/evidence/published/*.pdf
+!/results/**/*.pdf

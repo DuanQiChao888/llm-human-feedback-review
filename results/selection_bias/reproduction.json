@@ -1,0 +1,11 @@
+{
+  "scope": "Inference and exact subset evaluation on the same Linux container. verify recomputes subset selection, random control, paired gains, intervals, and document counts from the candidate table.",
+  "bootstrap": "5,000 paired article resamples, percentile interval, conditional on this fixed eight-system-output pool per article; no refitting or rater resampling.",
+  "sha256": {
+    "candidates.csv": "f069f2a1256bd045f66c67b33df026e133aa0beca1c2246faa5140a2fdb33af3",
+    "inference.json": "55172e034fe04c5bb00c6a933c981af6536b2bcb8d27a4987eec9c0a30a145b1",
+    "per_document.csv": "9dee1af97ebc0169f6632a0427c3112ed5b18b10f7116370bf727b4c4d23db92",
+    "summary.csv": "ddff72478d4febd1b5aa14f315ee244afa5cf68c99dc11db28c3f6cc353325a9",
+    "budgets_intervals.csv": "1781d11ab20eaa1eef3f14701a0a38d9e130a685af42b5aa9f7263a4acfdbb6e"
+  }
+}

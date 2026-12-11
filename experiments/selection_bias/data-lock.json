@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {
+      "file": "annotations.jsonl",
+      "url": "https://storage.googleapis.com/sfr-summarization-repo-research/model_annotations.aligned.jsonl",
+      "sha256": "f0d4166e0cdeb439b387c4449634b067b7e9f721b9ef4c2b722f6b7550d3d6ab",
+      "size": 5839062
+    },
+    {
+      "file": "test.parquet",
+      "url": "https://huggingface.co/datasets/abisee/cnn_dailymail/resolve/96df5e686bee6baa90b8bee7c28b81fa3fa6223d/3.0.0/test-00000-of-00001.parquet",
+      "sha256": "04e322d2634a96dba76bf9a6294fbbe48e0b36abeae43f13d86ba2c3bebffe4e",
+      "size": 30000471
+    }
+  ],
+  "source_readme": "https://github.com/Yale-LILY/SummEval/blob/81b59ad53d63cb6009764240853c91235a44e238/README.md",
+  "article_id": "Join the final SHA-1 component of the SummEval id to CNN/DailyMail id. Only articles in the official test file are eligible."
+}

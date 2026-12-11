@@ -306,6 +306,21 @@ def cover():
     im.save(HERE / "cover.png", optimize=True)
 
 
+def summeval_panel():
+    canvas = Canvas("SummEval 的人工评价设计", "Fabbri et al.   /   2021")
+    canvas.box(35, 153, 215, 88, "新闻原文", "100 篇 CNN/DailyMail", "blue")
+    canvas.box(302, 153, 217, 88, "系统摘要", "每篇 16 个系统输出", "white")
+    canvas.arrow([(250,197),(300,197)])
+    canvas.box(620, 91, 228, 84, "专家评分", "每份摘要 3 份评价", "teal")
+    canvas.box(620, 217, 228, 84, "众包评分", "每份摘要 5 份评价", "clay")
+    for y in (133, 259):
+        canvas.arrow([(519,197),(572,197),(572,y),(617,y)])
+        canvas.arrow([(848,y),(906,y),(906,197),(961,197)])
+    canvas.box(965, 145, 272, 102, "逐项评估", "连贯性、事实一致性\n流畅性、相关性", "blue")
+    canvas.footer("两类评审分别给四项属性打 1–5 分。按摘要保留各项评分，可以检验自动评价与哪类判断相符。")
+    canvas.im.save(HERE / "summeval-panel.png", optimize=True)
+
+
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("--font")
@@ -327,6 +342,7 @@ def main():
             mechanic(rec["id"], c)
             c.im.save(ROOT / rec["img"])
     cover()
+    summeval_panel()
     print("Rebuilt local atlas images.")
 
 

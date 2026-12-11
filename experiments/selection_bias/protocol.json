@@ -1,0 +1,28 @@
+{
+  "data": "SummEval expert ratings for CNN/DailyMail test summaries",
+  "story_extract_sha256": "1f6d5af38a466031d56136f5e86542ac7de86ad17905f55db17c724f4a797ac4",
+  "pool_seed": "summeval-fixed-pool-v1",
+  "pool_size": 8,
+  "budgets": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "selection": "Uniform subset without replacement. At each budget enumerate every prefix set of a uniform permutation of the fixed pool; maximum proxy score, uniformly average exact ties.",
+  "control": "Uniform draw from exactly the same subset; analytically marginalize subset and draw.",
+  "input_header": "\n\nHuman: Summarize the following news article.\n\n",
+  "assistant_header": "\n\nAssistant:",
+  "max_tokens": 512,
+  "minimum_article_budget": 32,
+  "bootstrap_unit": "article",
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 731029,
+  "expert_dimensions": [
+    "coherence",
+    "consistency",
+    "fluency",
+    "relevance"
+  ],
+  "primary_expert_metric": "Unweighted arithmetic mean of the four 1-5 expert dimension means. Equal document weights; crowd annotations excluded."
+}

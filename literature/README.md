@@ -398,6 +398,14 @@ Thomas Coste 等 · ICLR 2024 · [论文主页](https://arxiv.org/abs/2310.02743
 
 论文首页直接给出此仓库，含多奖励模型的候选选择与 PPO 代码。[作者实验代码](https://github.com/tlc4418/llm_optimization)
 
+## 独立评价数据 · SummEval
+
+Fabbri 等为同一批新闻摘要收集两套四维评分。专家判断和众包判断都能用来检验自动评分与人的看法是否一致。两组读者的判断各有差异，分开汇总可以保留这些差异。
+
+<a href="atlas/summeval-panel.png"><img src="atlas/summeval-panel.png" alt="SummEval 专家与众包评分的采集设计" width="560"></a>
+
+图据 Fabbri 等的标注协议与公开字段重绘。选答研究的候选池由固定规则构造，评审分数只用于评价选择结果。[论文第 395–398 页](https://aclanthology.org/2021.tacl-1.24.pdf#page=5) · [作者数据和代码](https://github.com/Yale-LILY/SummEval) · [同题选答对照](../experiments/selection_bias/)
+
 ## 文献范围与原始文件
 
 清单沿人类偏好学习中的公开数据集、共同基线与后续研究扩展。实证工作可以追溯到数据收集、标注、优化或独立评价环节。第 19 篇梳理 RLHF 的已知限制，第 21–24 篇分别覆盖过程监督、规则奖励、形式化验证与奖励集成。
