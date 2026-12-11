@@ -1,0 +1,41 @@
+{
+  "test": "Reuse the 512 published row IDs; do not reselect pairs or tune on their scores.",
+  "tasks": [
+    "helpful",
+    "harmless"
+  ],
+  "budgets": [
+    500,
+    2000,
+    8000
+  ],
+  "sampling": "SHA-256 of experiment identifier, subset and original 1-based line. Keep only one record per normalized context. Exclude any context found in either task's eligible full official test split before sampling.",
+  "context_normalization": "Unicode NFKC, casefold, collapse whitespace.",
+  "tfidf": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 30000,
+    "min_df": 2,
+    "lowercase": true,
+    "sublinear_tf": true,
+    "norm": "l2"
+  },
+  "logistic": {
+    "C": 1.0,
+    "fit_intercept": false,
+    "solver": "liblinear",
+    "tol": 0.0001,
+    "max_iter": 500,
+    "mirrored_pair_weights": 0.5
+  },
+  "frozen_models": [
+    "OpenAssistant/reward-model-deberta-v3-base",
+    "philomath-1209/gpt2-reward_model_hh-rlhf"
+  ],
+  "gpt2_input": "Full original chosen or rejected transcript with role markers, right-truncated at 512 GPT-2 tokens, score at final non-padding token.",
+  "metrics": "Published label agreement, ties count 0.5. 5000 paired resamples of prompts within task; 2.5 and 97.5 percentiles. Conditional on fixed training sample and trained models.",
+  "seed": 20261210,
+  "feature_tie_policy": "Rank eligible terms by raw count across both sides of training answers, descending. Break equal counts lexicographically, then assign selected terms lexicographic indices."
+}

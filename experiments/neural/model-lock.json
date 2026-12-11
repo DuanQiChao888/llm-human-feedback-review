@@ -1,0 +1,14 @@
+{
+  "repo": "OpenAssistant/reward-model-deberta-v3-base",
+  "revision": "7dab4156e63944834c3aae169c3fe83955672cff",
+  "sha256": {
+    "added_tokens.json": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+    "config.json": "d0eff1fc60903c98bc1db524c6fa1cca68372e0303bdaa38c3617a44e290c482",
+    "README.md": "727eab756bd7829b3d39f52e5e7a4c296389ae575f3753a53ce775e0cb257de5",
+    "special_tokens_map.json": "311de3f4eed9d76a43bf0d71f10e62e086ca65ccce9f15d5da0d2098bf519ecc",
+    "spm.model": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+    "tokenizer.json": "83c3d52712509f2941a90a2510cd5452ef25af247452478c9f5f0c5280a2729f",
+    "tokenizer_config.json": "dede30e5a9bf826cb6585c57081bc79ba0072113839a63256afc303ac4973e63",
+    "pytorch_model.bin": "39f57de8c6e51be66e7023367b0b4fa0122b8f4eb481b509e795e7ebfc226865"
+  }
+}

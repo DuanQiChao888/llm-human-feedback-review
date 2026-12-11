@@ -1,0 +1,46 @@
+[
+  {
+    "key": "length_ratio",
+    "title": "回答长度比与人工偏好",
+    "img": "results/extended/length_ratio.png",
+    "pdf": "results/extended/length_ratio.pdf",
+    "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "locator": "helpful-base、harmless-base 测试集",
+    "credit": "按长回答与短回答的末轮字符数比预先分为四档。点为较长者与发布标签的吻合率，线为按提示重采样的逐档 95% 区间。",
+    "interpretation": "当长回答至少为短回答两倍时，有用性标签有 66.13%（855/1,293）选了长者，无害性仅 38.71%（480/1,240）。篇幅接近时，这两个比例为 48.78% 和 56.41%。错开平均值的线索集中在大长度差题中。每档的题目来自自然收集的回答，不能把差别解释成把同一个回答写长后的效果。",
+    "cite_key": "bai2022"
+  },
+  {
+    "key": "aggregation_rules",
+    "title": "两种聚合规则下的偏好标签",
+    "img": "results/extended/aggregation_rules.png",
+    "pdf": "results/extended/aggregation_rules.pdf",
+    "source_url": "https://huggingface.co/datasets/nvidia/HelpSteer2/tree/990b2711a36180dd19d9c94b8627844866f8982a/preference",
+    "locator": "HelpSteer2-Preference 验证集，448 对、1,521 票",
+    "credit": "根据逐票数据重算。每格为题数。行表示发布标签，列分别是按投票人数或按投票强度总和重算的三分类结果。",
+    "interpretation": "发布的 352 个非平局全部与人数多数同向。在官方打成平局的 96 题中，人数多数会给 85 题选出胜者。若把 −3 到 +3 当作等距分值相加，有 8 个原先的胜者直接翻转，另有 1 个变为平局。两种算法复用了完全相同的票，差别来自标签汇总规则。",
+    "cite_key": "wang2025preference"
+  },
+  {
+    "key": "reward_margin",
+    "title": "评分分差与标签吻合率",
+    "img": "results/extended/reward_margin.png",
+    "pdf": "results/extended/reward_margin.pdf",
+    "source_url": "https://huggingface.co/OpenAssistant/reward-model-deberta-v3-base/tree/7dab4156e63944834c3aae169c3fe83955672cff",
+    "locator": "HH-RLHF 测试集，两个任务各 256 对",
+    "credit": "使用冻结的 OpenAssistant DeBERTa-v3-base 给固定回答打分，按任务内绝对分差排名，各档 64 对。误差线为提示级、固定分档的 95% 区间。",
+    "interpretation": "有用性从低分差组到高分差组由 31/64 上升为 46/64，而无害性从 36/64 降为 24/64。绝对分差相对于其他题有多大，与相应任务上预测是否正确是两件事；把不同任务的原始分差直接当作正确概率缺少依据。",
+    "cite_key": "bai2022"
+  },
+  {
+    "key": "reward_coverage",
+    "title": "保留高分差回答对后的吻合率",
+    "img": "results/extended/reward_coverage.png",
+    "pdf": "results/extended/reward_coverage.pdf",
+    "source_url": "https://huggingface.co/OpenAssistant/reward-model-deberta-v3-base/tree/7dab4156e63944834c3aae169c3fe83955672cff",
+    "locator": "同一组 512 对冻结奖励打分",
+    "credit": "每个任务内独立保留分差绝对值排名靠前的回答对。两组每一档保留相同的题数，虚线按题数合并。",
+    "interpretation": "各任务内只保留两份回答奖励分差绝对值最大的四分之一时，合并吻合率从 51.56% 升至 54.69%。分任务看，有用性从 58.98% 升至 71.88%，无害性则从 44.14% 降至 37.50%。合并后的上升遮住了无害性子样本的反向变化。无害性和合并两项变化的条件区间均跨零。",
+    "cite_key": "bai2022"
+  }
+]

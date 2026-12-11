@@ -1,0 +1,138 @@
+[
+  {
+    "id": "lm-pref",
+    "paper_id": "02",
+    "bibkey": "ziegler2019",
+    "repo": "openai/lm-human-preferences",
+    "commit": "cbfd210bb8b08f6bc5c26878c10984b90f516c66",
+    "scope": "语言偏好学习的奖励训练与策略训练。作者同时给出了训练过的模型入口，示例环境与依赖见该版本 README。",
+    "license": "MIT",
+    "license_path": "LICENSE",
+    "entrypoints": [
+      {
+        "path": "lm_human_preferences/train_reward.py",
+        "what": "下载比较标签、训练奖励模型"
+      },
+      {
+        "path": "lm_human_preferences/train_policy.py",
+        "what": "用奖励模型进行策略更新"
+      }
+    ],
+    "file_count": 33,
+    "content_sha256": "2baddee4760a41ab2a0f1b6861dca1ac9ef9d6ee06d25fdb525c5d1e706f673a",
+    "archive_bytes_observed": 70198,
+    "binary_sha256_observed": "045cd11e0a6587d1e934a9242e20241dc80f3c6f55a3fcfb2c2e7b852958c747"
+  },
+  {
+    "id": "summarize",
+    "paper_id": "03",
+    "bibkey": "stiennon2020",
+    "repo": "openai/summarize-from-feedback",
+    "commit": "700967448d10004279f138666442bf1497d0e705",
+    "scope": "摘要策略采样、训练好的奖励模型推理、数据格式及获取说明。可用于运行作者已训练的摘要与奖励模型。",
+    "license": "Modified MIT License（OpenAI 自定义文本）",
+    "license_path": "LICENSE",
+    "entrypoints": [
+      {
+        "path": "exps/sample.py",
+        "what": "设置摘要生成实验"
+      },
+      {
+        "path": "exps/eval_rm.py",
+        "what": "对已生成摘要运行奖励模型"
+      },
+      {
+        "path": "summarize_from_feedback/reward_model.py",
+        "what": "奖励模型的推理实现"
+      }
+    ],
+    "file_count": 50,
+    "content_sha256": "cf4184e21aadb7dbfea9f16890de431f8efc897295f39f2036a228fbbc5d1f5f",
+    "archive_bytes_observed": 208798,
+    "binary_sha256_observed": "9dfad1cf3e5611eaa5e2c18c335c1b36c92f90b415dae33b5c41bf4f29661da1"
+  },
+  {
+    "id": "dpo",
+    "paper_id": "09",
+    "bibkey": "rafailov2023",
+    "repo": "eric-mitchell/direct-preference-optimization",
+    "commit": "f8b8c0f49dc92a430bae41585f9d467d3618fe2f",
+    "scope": "DPO 作者提供的监督微调与偏好训练代码。可追踪一对胜负样本从读取到计算训练损失的全过程。",
+    "license": "Apache-2.0",
+    "license_path": "LICENSE",
+    "entrypoints": [
+      {
+        "path": "preference_datasets.py",
+        "what": "读取并整理提示和候选回答"
+      },
+      {
+        "path": "trainers.py",
+        "what": "preference_loss 函数与训练器"
+      },
+      {
+        "path": "train.py",
+        "what": "训练入口"
+      }
+    ],
+    "file_count": 17,
+    "content_sha256": "63bafc3571f9a311fc16a4b87a6efa753c32a155f8b53fe29f82088fee03b1f8",
+    "archive_bytes_observed": 33087,
+    "binary_sha256_observed": "3f7e8ef8ced039c6e916908bf56ff42c27d5444ffe4e638d1b37e50c1113535b"
+  },
+  {
+    "id": "prism",
+    "paper_id": "15",
+    "bibkey": "kirk2024prism",
+    "repo": "HannahKirk/prism-alignment",
+    "commit": "a9ec82149036374768f70e132a2369a750e06bbe",
+    "scope": "PRISM 作者的数据采集、处理、匹配与分析代码，以及参与者评分的分析笔记本。数据条款按人工文本与模型回答分别列明。",
+    "license": "作者 README 规定人类文本 CC-BY-4.0，模型回答 CC-BY-NC-4.0 且适用原模型条款。本快照未见仓库级代码许可文件。",
+    "license_path": "README.md",
+    "entrypoints": [
+      {
+        "path": "notebooks/analysis/03_local_neighbourhoods.ipynb",
+        "what": "相同或相近对话语境中的评分分析"
+      },
+      {
+        "path": "notebooks/analysis/05_score_analysis.ipynb",
+        "what": "评分分布的分析"
+      },
+      {
+        "path": "src/data_analysis/ranking.py",
+        "what": "群体偏好与排名计算"
+      }
+    ],
+    "file_count": 128,
+    "content_sha256": "fb1b2c26f287c8bdebfa1f7226ea22d8bd48f87185eddccb6aee3c693daf67af",
+    "archive_bytes_observed": 55952458,
+    "binary_sha256_observed": "956b89daff1849c8e52543ad99d38e13cdfbe48c2e5268a6526cd1e2382b5bdb"
+  },
+  {
+    "id": "rewardbench",
+    "paper_id": "16",
+    "bibkey": "lambert2024rewardbench",
+    "repo": "allenai/reward-bench",
+    "commit": "59f6ff7005a9f9484727ca27f5383420875e5dbf",
+    "scope": "对成对回答运行普通奖励模型与 DPO 隐式评分的原版 RewardBench 评测入口。该仓库也包含后续版本，阅读初代论文时使用这里列出的入口。",
+    "license": "Apache-2.0",
+    "license_path": "LICENSE",
+    "entrypoints": [
+      {
+        "path": "scripts/run_rm.py",
+        "what": "运行奖励模型并评价成对判别"
+      },
+      {
+        "path": "scripts/run_dpo.py",
+        "what": "评测 DPO 模型的隐式奖励"
+      },
+      {
+        "path": "rewardbench/constants.py",
+        "what": "评测分组等常量"
+      }
+    ],
+    "file_count": 88,
+    "content_sha256": "97c946d7d69828559e715b30b012797419a2ffa2dbee2196a015cc9810c0ddb6",
+    "archive_bytes_observed": 1167288,
+    "binary_sha256_observed": "9feeea6b12f96662cd128ee8e57d4fd616c9b3ddb5f71c2808432a2d9817ceae"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "scope": "Two independent CPU fits. All five numerical files match byte for byte. 48 fitted models, 4126 unique held-out prompts, 198048 model decisions.",
+  "local": {
+    "os": "Windows",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "sklearn": "1.6.1"
+  },
+  "independent": {
+    "os": "Linux",
+    "python": "3.10.12",
+    "numpy": "1.22.2",
+    "sklearn": "1.2.0"
+  },
+  "sha256": {
+    "fits.csv": "65b8ec34f40950374d471dafe049306b7573ee37921440290749839ac168bd9e",
+    "by_seed.csv": "72155246e9dcc1c60aca071ba9a2d944b437f0df8eced1c5eff4decc0750856c",
+    "predictions.csv.gz": "22757785d3e08dbfbb52ff5f9026b3b711791744296addd3f12997a0b5e723b6",
+    "summary.csv": "8830ff7bb35534abf497654524e1d9e20484302a707d0d630706fba63b62575d",
+    "protocol.json": "163b7483e014fce4adcb3e66995f53dfe9bb88703ce957e8c34709be49aeaa4d"
+  }
+}

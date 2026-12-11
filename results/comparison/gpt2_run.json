@@ -1,0 +1,11 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.11.0+cu126",
+  "transformers": "4.41.2",
+  "forward_and_encoding_seconds": 8.521,
+  "max_tokens": 512,
+  "answers": 1024,
+  "clipped_pairs": 25,
+  "indistinguishable_pairs": 13,
+  "batch_answers": 16
+}

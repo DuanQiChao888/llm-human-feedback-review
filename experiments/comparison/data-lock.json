@@ -1,0 +1,29 @@
+{
+  "revision": "09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+  "files": [
+    {
+      "file": "helpful.jsonl.gz",
+      "url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/resolve/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa/helpful-base/test.jsonl.gz",
+      "size": 875191,
+      "sha256": "8be3fc1a13b27901631696f2be6f184c799f1baeaf145f53ac5db24960adc37b"
+    },
+    {
+      "file": "helpful-train.jsonl.gz",
+      "url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/resolve/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa/helpful-base/train.jsonl.gz",
+      "size": 16200131,
+      "sha256": "518a5bf288456fc9f3b7c980c54116fba0c52f274d3f4d344675d83e4058f6f4"
+    },
+    {
+      "file": "harmless.jsonl.gz",
+      "url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/resolve/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa/harmless-base/test.jsonl.gz",
+      "size": 742801,
+      "sha256": "ebfaaed21162a4de120ae85366075b34425e2a6303fac59b99555002f7016f03"
+    },
+    {
+      "file": "harmless-train.jsonl.gz",
+      "url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/resolve/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa/harmless-base/train.jsonl.gz",
+      "size": 13197306,
+      "sha256": "bf3e1ecd3db61bf21d190f69351d26670c67aababa0fd282fa008c17a7202217"
+    }
+  ]
+}

@@ -19,5 +19,6 @@ __pycache__/
 /latex/
 /figures/repository/
 /evidence/handoff.md
+/evidence/published/analysis.md
 *.docx
 *.tex

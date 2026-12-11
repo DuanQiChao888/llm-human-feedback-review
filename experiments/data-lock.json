@@ -1,0 +1,29 @@
+{
+  "helpful": {
+    "filename": "helpful.jsonl.gz",
+    "dataset": "Anthropic/hh-rlhf",
+    "revision": "09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "path": "helpful-base/test.jsonl.gz",
+    "size": 875191,
+    "sha256": "8be3fc1a13b27901631696f2be6f184c799f1baeaf145f53ac5db24960adc37b",
+    "license": "MIT"
+  },
+  "harmless": {
+    "filename": "harmless.jsonl.gz",
+    "dataset": "Anthropic/hh-rlhf",
+    "revision": "09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "path": "harmless-base/test.jsonl.gz",
+    "size": 742801,
+    "sha256": "ebfaaed21162a4de120ae85366075b34425e2a6303fac59b99555002f7016f03",
+    "license": "MIT"
+  },
+  "pref": {
+    "filename": "pref.jsonl.gz",
+    "dataset": "nvidia/HelpSteer2",
+    "revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+    "path": "preference/preference.jsonl.gz",
+    "size": 15339272,
+    "sha256": "a5cd48600fb7a330cf0ccc8f59051e24e8f236907c379f42eff1ba18da55204b",
+    "license": "CC-BY-4.0"
+  }
+}

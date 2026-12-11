@@ -1,0 +1,20 @@
+{
+  "compute": "CPU",
+  "platform": "Linux container",
+  "python": "3.10.12",
+  "numpy": "1.22.2",
+  "bootstrap_draws": 5000,
+  "seed": 20261211,
+  "summary_and_item_files_verified": 8,
+  "local_remote_contents_match": true,
+  "result_sha256": {
+    "aggregation_cells.csv": "72139937e9f93432721d2eda6b91a73ab2e90802dde23ce504c9798ef4fa942f",
+    "aggregation_items.csv": "1bf44fd0abb937bcef75ea55b7ee5265e2331b24597c101a89b9933d022d2b5a",
+    "coverage_change.csv": "6e0d942034b63de83013dc358dfa5ddee18309738ab96240dd402427264f3d30",
+    "length_bands.csv": "e2b60ef2f003da1996a0216ba77c0b6231b222791892baa5f3ea041005861adc",
+    "reward_coverage.csv": "0b21234b7bda70e3224446e498f449f3b95045aaa5a4758384e231b69c2f9ff0",
+    "reward_items.csv": "2fa5dbcc0ebbb79d3f613c4859ca7523b36b2564fe9965c65f6d3ac325292639",
+    "reward_quartiles.csv": "3494b8961e16d38de6cf847475a46bb1e8b13a63958c24980ca67f8050d0e0d3",
+    "truncation_sensitivity.csv": "395ddd579ecb8978058321544b534572b70db3dec4136f176929ea9664d033a1"
+  }
+}

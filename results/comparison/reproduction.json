@@ -1,0 +1,27 @@
+{
+  "platforms": {
+    "Windows": "1.6.1",
+    "Linux": "1.2.0"
+  },
+  "cpu_margin_count": 3072,
+  "cpu_margin_max_abs_difference": 0.0,
+  "cpu_decisions_different": 0,
+  "same_normalized_test_histories": 512,
+  "result_sha256": {
+    "agreement.csv": "6bfa0676a7f508099fc60edfdc9961f10a56d8578169b395e2d14565c7ec2023",
+    "budget_transfer.csv": "17fdea2e84b0e6fca70a1185d704984c9b8ea7fff3a3719ba2d1300899fb539a",
+    "paired_outcomes.csv": "2ab984031ec908340e0c27e94ff911cc021ce7795cf3d2b35e6f9c51efac024b",
+    "paired_differences.csv": "a0b43ac6d9bb1d32660c43523f335ee784bb0b503d3a274796e704d63c292c3a",
+    "train_sample.csv": "03a778761856e664c41380dd609ce5e5b2a44a64c2afa9cb6e1f81035caea4ca",
+    "tfidf_scores.csv": "0ae595aa40ba1b7b3888e119967dca8cebd5c2c76ca82cc9313fe719910a6d53"
+  },
+  "linux_tfidf_scores_sha256": "0ae595aa40ba1b7b3888e119967dca8cebd5c2c76ca82cc9313fe719910a6d53",
+  "linux_elapsed_seconds": 9.71,
+  "windows_elapsed_seconds": 6.5,
+  "gpu_artifact_sha256": {
+    "gpt2_scores.csv": "e6dbd56fd0bfffe11056e3eb52c653bd414e34cbcd1a9c85d5128fa3e86a5ff7",
+    "gpt2_run.json": "b067c86ddfc7c32313950f50b11a2e6da123676385aa8f97c38585b10fc29fc1",
+    "gpt2_answer_only_scores.csv": "f03d25a0424a1098c288c463e43e75c76dcdce884b699ea91a072ed6999d18f7",
+    "gpt2_answer_only_run.json": "f62fa0e3ce3b22f8bcba3fd0a31a9e6bc7f39650fdb04d77adb77a16b987557d"
+  }
+}

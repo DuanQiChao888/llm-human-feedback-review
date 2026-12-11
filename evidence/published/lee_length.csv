@@ -1,0 +1,7 @@
+task,first,opponent,observed,equal_length
+TLDR,RLAIF,SFT,71,59
+TLDR,RLHF,SFT,73,61
+TLDR,RLAIF,RLHF,50,47
+Helpful,RLAIF,SFT,63,61
+Helpful,RLHF,SFT,64,61
+Helpful,RLAIF,RLHF,52,50

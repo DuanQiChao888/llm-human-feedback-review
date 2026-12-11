@@ -1,0 +1,11 @@
+{
+  "environment": "Linux container, CPU",
+  "python": "Python 3.10.12",
+  "comparison": "identical to local results",
+  "result_sha256": {
+    "pairs.csv": "5b3d64c2da1ab6fa3b403109e844665f2ad302a5f0f33f65d726947669b6c5ce",
+    "heatmap.csv": "2b2f359ac9198b6808d048b9cd2ab231db5c43283b515305d756d7d15fa65f03",
+    "attributes.csv": "c5572b35839d1cebbfd2752fa9cc89f0e954c709131d01b3f84b3cc6badc7def",
+    "summary.json": "df6605e80bdd8818732a742bb0d2c6a8f58a30bd4f247f6a3054e63cf0c15d38"
+  }
+}

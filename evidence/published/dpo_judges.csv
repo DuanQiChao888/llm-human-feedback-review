@@ -1,0 +1,4 @@
+method,temperature,human_judgments,simple_win,concise_win,human_win,simple_human_agree,concise_human_agree,human_human_agree
+DPO,0.25,272,47,54,58,70,67,65
+SFT,0.25,122,27,32,43,77,79,
+PPO,1.00,199,13,12,17,86,85,87

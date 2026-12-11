@@ -1,0 +1,7 @@
+condition,rm_1.3b,rm_6.7b
+Original summary over reversed roles,93.1,97.4
+Lead-3 over shuffled lead-3,68.1,75.5
+Random three sentences over shuffle,60.8,76.1
+Post title over random title,97.4,98.5
+Post title over duplicated title,84.6,58.4
+r/tifu reference over reference plus advice question,34.3,74.5

@@ -1,0 +1,6 @@
+# Versions from the Windows fitting and exhibit-export environment (Python 3.13.5).
+numpy==2.1.3
+scipy==1.15.3
+scikit-learn==1.6.1
+threadpoolctl==3.5.0
+matplotlib==3.10.0

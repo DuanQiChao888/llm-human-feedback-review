@@ -1,0 +1,11 @@
+task,contrast,difference,lo95,hi95,left_strictly_better,right_strictly_better,equal
+helpful,in_minus_out,0.23828125,0.140625,0.3359375,119,58,79
+helpful,gpt2_minus_deberta,0.064453125,-0.0078125,0.13671875,54,41,161
+helpful,gpt2_minus_length,0.076171875,0.0,0.150390625,61,39,156
+helpful,in_minus_length,0.03515625,-0.03515625,0.10546875,48,39,169
+helpful,gpt2_minus_in,0.041015625,-0.025390625,0.103515625,44,33,179
+harmless,in_minus_out,0.232421875,0.134765625,0.330078125,122,62,72
+harmless,gpt2_minus_deberta,0.19140625,0.1015625,0.28125,100,51,105
+harmless,gpt2_minus_length,0.150390625,0.0625,0.240234375,96,57,103
+harmless,in_minus_length,0.146484375,0.05078125,0.23828125,99,61,96
+harmless,gpt2_minus_in,0.00390625,-0.06640625,0.078125,45,47,164

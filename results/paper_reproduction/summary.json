@@ -1,0 +1,19 @@
+{
+  "fixed_revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+  "pairs": 9125,
+  "split_counts": {
+    "train": 8677,
+    "val": 448
+  },
+  "unique_prompt_response_keys": 21361,
+  "identical_duplicate_records": 1,
+  "pearson_published": 0.9024,
+  "pearson_recomputed": 0.90239986,
+  "heatmap_rounded_matches": 63,
+  "heatmap_cells": 63,
+  "equal_rating_pairs": 2450,
+  "equal_rating_non_tied_preference": 1119,
+  "recomputed_percent": 45.673469,
+  "paper_reported_percent": 45.5,
+  "from_rounded_figure_percent": 45.522388
+}

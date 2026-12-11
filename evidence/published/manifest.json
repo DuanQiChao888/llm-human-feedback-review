@@ -1,0 +1,47 @@
+[
+  {
+    "key": "stiennon_probes",
+    "title": "两种摘要奖励模型对人工构造错误的识别",
+    "img": "evidence/published/stiennon_probes.png",
+    "pdf": "evidence/published/stiennon_probes.pdf",
+    "source_url": "https://arxiv.org/pdf/2009.01325v3#page=35",
+    "locator": "附录 G.6，表 18，第 35 页",
+    "credit": "据 Stiennon 等表 18 的六组验证条件重绘。点表示模型为作者预期较优文本打出更高分的比例。",
+    "interpretation": "换位人物角色时，13 亿与 67 亿参数的奖励模型分别有 93.1% 与 97.4% 的比较选中原摘要。把标题重复两次，模型选中单次标题的比例却从 84.6% 降到 58.4%。同一对模型在两种错误上的排序相反；平均分上升，也可能留下对重复内容的偏好。",
+    "cite_key": "stiennon2020"
+  },
+  {
+    "key": "lee_length",
+    "title": "两种任务中控制篇幅前后的人工偏好胜率",
+    "img": "evidence/published/lee_length.png",
+    "pdf": "evidence/published/lee_length.pdf",
+    "source_url": "https://arxiv.org/pdf/2309.00267v3#page=17",
+    "locator": "附录 J，表 8、9，第 17 页",
+    "credit": "据 Lee 等表 8、9 重绘。等长值为逻辑回归在字符长度比取 1 时的预测。",
+    "interpretation": "同样以监督微调模型为对手，摘要任务中，AI 反馈和人工反馈策略的胜率在按等长估计后都下降了 12 个百分点；有用对话中的相应降幅只有 2 和 3 个百分点。论文采用事后回归，未把同一道题随机分成详、略两个版本。长度要控制到什么程度，得先看任务和候选从何而来。",
+    "cite_key": "lee2024rlaif"
+  },
+  {
+    "key": "dpo_judges",
+    "title": "TL;DR 摘要中模型裁判与人工评审的对照",
+    "img": "evidence/published/dpo_judges.png",
+    "pdf": "evidence/published/dpo_judges.pdf",
+    "source_url": "https://arxiv.org/pdf/2305.18290v3#page=10",
+    "locator": "第 6.4 节，表 2，第 10 页；附录 D.3，第 27 页",
+    "credit": "据 Rafailov 等表 2 重绘。共同对手为温度 0 的 PPO，候选 DPO、SFT 的采样温度为 0.25，另一 PPO 为 1.0。",
+    "interpretation": "DPO 对温度 0 的 PPO 时，人选 DPO 的比例为 58%，GPT-4 普通提示为 47%，加入简洁要求后为 54%。总体胜率看起来更接近了，可逐条对照，GPT-4 与人的一致率从 70% 降到 67%。因此，即使两个裁判给出的总胜率接近，仍应检查它们是不是在相同题上选了相同答案。",
+    "cite_key": "rafailov2023"
+  },
+  {
+    "key": "lee_original",
+    "title": "RLAIF 与 RLHF 的原文评价表",
+    "img": "evidence/published/lee_original.png",
+    "pdf": "evidence/published/lee_original.pdf",
+    "source_url": "https://arxiv.org/pdf/2309.00267v3#page=6",
+    "locator": "表 1，第 6 页",
+    "credit": "原表局部裁切自 Harrison Lee 等，RLAIF vs. RLHF（2024），CC BY 4.0；原表数值与排列均保留。",
+    "interpretation": "原表用一条竖线把两类实验分开。左边是让人给同一提示的多个回答排序，再计算两种策略的胜率。右边逐条问这个回答是否无害，RLHF 与 RLAIF 两行的 76% 和 88% 各以本策略的受评输出为分母。它们不会像一场二选一的胜率那样相加为 100%。",
+    "cite_key": "lee2024rlaif",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+]

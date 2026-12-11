@@ -1,0 +1,5 @@
+coverage,min_quartile,helpful_pairs,helpful_wins,helpful_rate,harmless_pairs,harmless_wins,harmless_rate,pooled_pairs,pooled_wins,pooled_rate
+1.0,1,256,151,0.58984375,256,113,0.44140625,512,264,0.515625
+0.75,2,192,120,0.625,192,77,0.40104167,384,197,0.51302083
+0.5,3,128,87,0.6796875,128,50,0.390625,256,137,0.53515625
+0.25,4,64,46,0.71875,64,24,0.375,128,70,0.546875

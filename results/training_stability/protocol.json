@@ -1,0 +1,45 @@
+{
+  "data_lock": "experiments/comparison/data-lock.json",
+  "seed_ids": [
+    1101,
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107,
+    1108
+  ],
+  "budgets": [
+    500,
+    2000,
+    8000
+  ],
+  "test_selection": {
+    "helpful": {
+      "valid": 2339,
+      "kept": 2082,
+      "prior_context": 256,
+      "appears_in_both_tasks": 1
+    },
+    "harmless": {
+      "valid": 2303,
+      "kept": 2044,
+      "prior_context": 256,
+      "appears_in_both_tasks": 1,
+      "within_task_duplicate": 2
+    }
+  },
+  "prior_test_rows": 512,
+  "all_official_test_contexts": 4639,
+  "training_pool_sizes": {
+    "helpful": 43522,
+    "harmless": 41761
+  },
+  "fit_count": 48,
+  "training_range": "Range over eight training draws, conditional on the fixed evaluation contexts.",
+  "test_interval": "5000 paired context bootstrap samples, conditional on the eight fitted model pairs.",
+  "bootstrap_seed": 3107,
+  "margin_round_digits": 8,
+  "outcomes": "W:1 T:0.5 L:0"
+}

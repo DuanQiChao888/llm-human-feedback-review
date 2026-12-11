@@ -1,0 +1,13 @@
+[
+  {
+    "key": "domain_stability",
+    "title": "训练抽样与跨任务迁移",
+    "img": "results/training_stability/domain_stability.png",
+    "pdf": "results/training_stability/domain_stability.pdf",
+    "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "locator": "HH-RLHF helpful-base 与 harmless-base 官方训练和测试划分",
+    "credit": "每个任务评估 2,082（有用性）或 2,044（无害性）个互异对话。灰线分别对应八次训练抽样。实心点为八次均值，误差线为按测试前文配对重抽样的 95% 区间。",
+    "interpretation": "在 8,000 对训练预算下，八次抽样的同域优势均值为 20.37 和 23.05 个百分点。",
+    "cite_key": "bai2022"
+  }
+]

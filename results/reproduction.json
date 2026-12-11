@@ -1,0 +1,27 @@
+{
+  "environment": "user-designated remote Linux container",
+  "operating_system": "Linux",
+  "architecture": "x86_64",
+  "python": "3.10.12",
+  "numpy": "1.22.2",
+  "matplotlib": "3.7.3",
+  "compute": "CPU",
+  "gpu_used": false,
+  "data_access": "offline, after SHA-256 verification of all three fixed author files",
+  "bootstrap_draws": 5000,
+  "seed": 20261210,
+  "wall_seconds_analysis": 2.839,
+  "cpu_seconds_analysis": 9.36,
+  "peak_child_rss_mib_linux": 49.43,
+  "wall_seconds_english_figures": 0.877,
+  "compared_files": 6,
+  "identical_to_local_reference": true,
+  "result_sha256": {
+    "metrics.json": "9cee1465907216545b9d69401d76ff2bfae5e6b1a00d8cd26fefa58877446a4c",
+    "helpsteer2_by_published_strength.csv": "fd8f5152fb1a628820ae113a70c059bbe7b1c90e32484872d59e3a8dc64038e7",
+    "helpsteer2_by_rater_count.csv": "bc3806f3493c14bc74f391c2006df64c2d0cc6671afbfaafa0044fbfec9e10c2",
+    "helpsteer2_val_annotations.csv": "c0ff0f3c9d76f832f380c917a24abe1c6464e09f87e8361404e87c67b7c71766",
+    "hh_length_pairs.csv": "40bbfc6ea55107e211e9f783513c22f8fe14ad25675b0bea998b0584abe9ca6e",
+    "hh_length_summary.csv": "052bc831a336af75f02712af63e20b2bf28e4b974faa18d089683f1d2336a3c1"
+  }
+}

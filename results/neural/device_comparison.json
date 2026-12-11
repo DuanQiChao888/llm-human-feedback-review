@@ -1,0 +1,57 @@
+{
+  "multi_device": {
+    "device_count": 2,
+    "scoring_and_statistics_seconds": 11.714,
+    "devices": [
+      {
+        "shard": 0,
+        "pairs": 256,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "batched_forward_seconds": 5.484,
+        "peak_allocated_mib": 1421.9,
+        "torch": "2.11.0+cu126",
+        "cuda": "12.6",
+        "transformers": "4.41.2",
+        "python": "3.10.20",
+        "numpy": "1.23.5"
+      },
+      {
+        "shard": 1,
+        "pairs": 256,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "batched_forward_seconds": 5.205,
+        "peak_allocated_mib": 1421.9,
+        "torch": "2.11.0+cu126",
+        "cuda": "12.6",
+        "transformers": "4.41.2",
+        "python": "3.10.20",
+        "numpy": "1.23.5"
+      }
+    ],
+    "pair_scores_sha256": "72d3e44d91511dfc9206910dc32c83c4733c3446a463f667b4189b75fe2af14a"
+  },
+  "single_device": {
+    "device_count": 1,
+    "scoring_and_statistics_seconds": 14.286,
+    "devices": [
+      {
+        "shard": 0,
+        "pairs": 512,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "batched_forward_seconds": 8.147,
+        "peak_allocated_mib": 1421.9,
+        "torch": "2.11.0+cu126",
+        "cuda": "12.6",
+        "transformers": "4.41.2",
+        "python": "3.10.20",
+        "numpy": "1.23.5"
+      }
+    ],
+    "pair_scores_sha256": "e054802d627ffea3d57142d0baaba6e3f1aa9dc66394c5ef8b5bf166ae1ec5e4"
+  },
+  "same_input_pairs": 512,
+  "identical_preference_decisions": 512,
+  "max_absolute_margin_difference": 9.059906005859375e-06,
+  "single_to_multi_elapsed_ratio": 1.22,
+  "timing_scope": "One observed run per configuration. Elapsed time includes worker startup, weight loading, tokenization, scoring and statistics; excludes download and SHA-256 checks."
+}

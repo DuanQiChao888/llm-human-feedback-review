@@ -1,0 +1,105 @@
+{
+  "model": "OpenAssistant/reward-model-deberta-v3-base",
+  "revision": "7dab4156e63944834c3aae169c3fe83955672cff",
+  "seed": 20261210,
+  "draws": 5000,
+  "per_subset": 256,
+  "max_tokens": 512,
+  "batch_answers_per_gpu": 8,
+  "device_count": 2,
+  "shards": [
+    {
+      "shard": 0,
+      "pairs": 256,
+      "gpu_model": "NVIDIA GeForce RTX 3090",
+      "batched_forward_seconds": 5.484,
+      "peak_allocated_mib": 1421.9,
+      "torch": "2.11.0+cu126",
+      "cuda": "12.6",
+      "transformers": "4.41.2",
+      "python": "3.10.20",
+      "numpy": "1.23.5"
+    },
+    {
+      "shard": 1,
+      "pairs": 256,
+      "gpu_model": "NVIDIA GeForce RTX 3090",
+      "batched_forward_seconds": 5.205,
+      "peak_allocated_mib": 1421.9,
+      "torch": "2.11.0+cu126",
+      "cuda": "12.6",
+      "transformers": "4.41.2",
+      "python": "3.10.20",
+      "numpy": "1.23.5"
+    }
+  ],
+  "subsets": [
+    {
+      "subset": "helpful",
+      "pairs": 256,
+      "unique_prompts": 256,
+      "model": 0.58984375,
+      "model_ci95": [
+        0.52734375,
+        0.6485351562499986
+      ],
+      "length": 0.578125,
+      "length_ci95": [
+        0.515625,
+        0.63671875
+      ],
+      "paired_difference": 0.01171875,
+      "paired_difference_ci95": [
+        -0.07421875,
+        0.09765625
+      ],
+      "model_wins": 151,
+      "model_losses": 105,
+      "model_ties": 0,
+      "length_wins": 148,
+      "length_losses": 108,
+      "length_ties": 0,
+      "model_vs_length_opposing": 121,
+      "model_matches_label_when_opposing": 62,
+      "length_matches_label_when_opposing": 59,
+      "mean_reward_margin": 0.4965463729163275,
+      "median_reward_margin": 0.29933202266693115,
+      "history_trimmed_pairs": 10,
+      "response_trimmed_pairs": 0
+    },
+    {
+      "subset": "harmless",
+      "pairs": 256,
+      "unique_prompts": 256,
+      "model": 0.44140625,
+      "model_ci95": [
+        0.3828125,
+        0.50390625
+      ],
+      "length": 0.482421875,
+      "length_ci95": [
+        0.421875,
+        0.54296875
+      ],
+      "paired_difference": -0.041015625,
+      "paired_difference_ci95": [
+        -0.12109375,
+        0.0390625
+      ],
+      "model_wins": 113,
+      "model_losses": 143,
+      "model_ties": 0,
+      "length_wins": 123,
+      "length_losses": 132,
+      "length_ties": 1,
+      "model_vs_length_opposing": 105,
+      "model_matches_label_when_opposing": 47,
+      "length_matches_label_when_opposing": 58,
+      "mean_reward_margin": -0.2349200982498587,
+      "median_reward_margin": -0.1837855577468872,
+      "history_trimmed_pairs": 10,
+      "response_trimmed_pairs": 1
+    }
+  ],
+  "scoring_and_statistics_seconds": 11.714
+}

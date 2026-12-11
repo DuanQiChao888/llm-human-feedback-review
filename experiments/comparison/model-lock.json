@@ -1,0 +1,66 @@
+{
+  "repo": "philomath-1209/gpt2-reward_model_hh-rlhf",
+  "revision": "c0e0588f26668c4f95e63d5d309e9365afaeb9b8",
+  "files": [
+    {
+      "file": "gpt2/README.md",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/README.md",
+      "size": 11748,
+      "sha256": "4624c6957aac5f682cd08b28d60afe66c41be071ab38d0481746568f968c279a"
+    },
+    {
+      "file": "gpt2/config.json",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/config.json",
+      "size": 1716,
+      "sha256": "e1e287b621a3617e0de39e50d04ba53f632e5a904487eb4b6d260e5878b4418d"
+    },
+    {
+      "file": "gpt2/configuration_reward.py",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/configuration_reward.py",
+      "size": 952,
+      "sha256": "615221737f8cb9d8d7bbc8fc86f27ca7eb1cf1947ef5f3b9fe071b67d043af81"
+    },
+    {
+      "file": "gpt2/merges.txt",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/merges.txt",
+      "size": 456318,
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    },
+    {
+      "file": "gpt2/model.safetensors",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/model.safetensors",
+      "size": 497777012,
+      "sha256": "9e5ed4627728d57cce9043877e26ca30c05a4a0022d13b2c79393c2a6ae2a374"
+    },
+    {
+      "file": "gpt2/modeling_reward.py",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/modeling_reward.py",
+      "size": 1952,
+      "sha256": "04e82d3806683528f7c699979259cfcd89caaea57c6e4dcb37e919c346cfdff7"
+    },
+    {
+      "file": "gpt2/special_tokens_map.json",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/special_tokens_map.json",
+      "size": 131,
+      "sha256": "8bcf4e58d0970bbcb3b111a4c1e297c082fbf61253b14b3c0c8f2972ccb61ba4"
+    },
+    {
+      "file": "gpt2/tokenizer.json",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/tokenizer.json",
+      "size": 3557680,
+      "sha256": "1fe93b6152957cf9cfd6d89002467f789ce8b3f3e000b3a2edf27c808ddd0b9e"
+    },
+    {
+      "file": "gpt2/tokenizer_config.json",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/tokenizer_config.json",
+      "size": 326,
+      "sha256": "2ec6e8751bff5617ea5f342d96c69b50fba71826c0b2b9449c34fb55253432f4"
+    },
+    {
+      "file": "gpt2/vocab.json",
+      "url": "https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/resolve/c0e0588f26668c4f95e63d5d309e9365afaeb9b8/vocab.json",
+      "size": 798156,
+      "sha256": "3ba3c3109ff33976c4bd966589c11ee14fcaa1f4c9e5e154c2ed7f99d80709e7"
+    }
+  ]
+}

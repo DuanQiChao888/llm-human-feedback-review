@@ -1,0 +1,3 @@
+task,pairs,full_agreement,answer_only_agreement,full_minus_answer,lo95,hi95,full_better,answer_better,unchanged,full_clipped_pairs,full_identical_pairs,answer_clipped_pairs,answer_identical_pairs
+helpful,256,0.654296875,0.6171875,0.037109375,-0.01953125,0.095703125,36,28,192,14,7,0,0
+harmless,256,0.6328125,0.57421875,0.05859375,-0.001953125,0.119140625,41,27,188,11,6,1,0

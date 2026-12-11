@@ -1,0 +1,35 @@
+[
+  {
+    "key": "matched_agreement",
+    "title": "五种排序方法与人工选择的一致率",
+    "img": "results/comparison/matched_agreement.png",
+    "pdf": "results/comparison/matched_agreement.pdf",
+    "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "locator": "HH-RLHF 两个 base 分割，固定测试行号与模型版本",
+    "credit": "固定测试集上的实测结果。两种任务各 256 对。误差线为任务内按题重抽样 5,000 次所得的 95% 区间，竖虚线为随机二选一的期望。",
+    "interpretation": "有用性上，HH-GPT-2 比 DeBERTa 高 6.45 个百分点，配对区间从 −0.78 到 13.67；无害性上相差 19.14 个百分点，区间为 10.16 至 28.12。前者的区间仍包含零。HH-GPT-2 训练时见过这一类人工偏好数据，两种模型的输入编码也有差别。",
+    "cite_key": "bai2022"
+  },
+  {
+    "key": "domain_transfer",
+    "title": "词项排序器的跨任务迁移",
+    "img": "results/comparison/domain_transfer.png",
+    "pdf": "results/comparison/domain_transfer.pdf",
+    "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "locator": "HH-RLHF 两个 base 分割，固定测试行号与模型版本",
+    "credit": "固定测试集上的实测结果。行标训练任务，列标测试任务；每个排序器训练 8,000 对。分子按选对计一、平局计半。",
+    "interpretation": "在有用性测试上，用有用性偏好训练能选对 157 对，换成无害性训练只选对 96 对。同样的方向出现在无害性测试上，折合命中从 161 降至 101.5。两列的同域优势分别为 23.83、23.24 个百分点。这个差距同时包含任务目标和语料内容的差别。",
+    "cite_key": "bai2022"
+  },
+  {
+    "key": "training_budget",
+    "title": "训练样本数与跨任务排序",
+    "img": "results/comparison/training_budget.png",
+    "pdf": "results/comparison/training_budget.pdf",
+    "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+    "locator": "HH-RLHF 两个 base 分割，固定测试行号与模型版本",
+    "credit": "固定测试集上的实测结果。三个预算使用逐级包含的训练样本，测试题固定。短误差线是逐档的 95% 区间，虚线连接异域结果。",
+    "interpretation": "从 500 对增加到 8,000 对，同域无害性一致率从 62.50% 变为 62.89%，中间一档只有 56.25%。有用性训练迁往无害性时，三档依次为 45.70%、41.21%、39.65%。本次每档只用一个固定训练样本，图中的波动不足以估计重复抽取训练样本会有多大差别。",
+    "cite_key": "bai2022"
+  }
+]
