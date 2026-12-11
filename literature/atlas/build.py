@@ -307,18 +307,35 @@ def cover():
 
 
 def summeval_panel():
-    canvas = Canvas("SummEval 的人工评价设计", "Fabbri et al.   /   2021")
-    canvas.box(35, 153, 215, 88, "新闻原文", "100 篇 CNN/DailyMail", "blue")
-    canvas.box(302, 153, 217, 88, "系统摘要", "每篇 16 个系统输出", "white")
-    canvas.arrow([(250,197),(300,197)])
-    canvas.box(620, 91, 228, 84, "专家评分", "每份摘要 3 份评价", "teal")
-    canvas.box(620, 217, 228, 84, "众包评分", "每份摘要 5 份评价", "clay")
-    for y in (133, 259):
-        canvas.arrow([(519,197),(572,197),(572,y),(617,y)])
-        canvas.arrow([(848,y),(906,y),(906,197),(961,197)])
-    canvas.box(965, 145, 272, 102, "逐项评估", "连贯性、事实一致性\n流畅性、相关性", "blue")
-    canvas.footer("两类评审分别给四项属性打 1–5 分。按摘要保留各项评分，可以检验自动评价与哪类判断相符。")
-    canvas.im.save(HERE / "summeval-panel.png", optimize=True)
+    """Show the rating design per summary. Each mark represents one rating, not a score."""
+    image = Image.new("RGB", (1320, 565), "white")
+    draw = ImageDraw.Draw(image)
+    ink, muted, rule = "#17333B", "#486068", "#DAE3E3"
+
+    def label(x, y, text, size, *, heavy=False, color=ink, anchor="lm"):
+        draw.text((x, y), text, fill=color, font=font(size, heavy), anchor=anchor)
+
+    label(38, 46, "100 篇新闻  ×  16 个系统  =  1,600 份摘要", 41, heavy=True)
+    draw.line((38, 91, 1278, 91), fill=rule, width=3)
+    label(40, 147, "评价维度", 35, heavy=True)
+    label(40, 201, "每份摘要", 27, color=muted)
+    rows_y = [264, 326, 388, 450]
+    for y, name in zip(rows_y, ("连贯性", "事实一致性", "流畅性", "相关性")):
+        draw.line((38, y + 32, 1278, y + 32), fill=rule, width=2)
+        label(40, y, name, 34)
+
+    def rating_group(positions, group, color):
+        center = (positions[0] + positions[-1]) / 2
+        label(center, 148, group, 36, heavy=True, anchor="mm", color=color)
+        for rater, x in enumerate(positions, start=1):
+            label(x, 201, str(rater), 27, anchor="mm", color=muted)
+            for y in rows_y:
+                draw.ellipse((x - 11, y - 11, x + 11, y + 11), fill=color)
+
+    rating_group([379, 470, 561], "3 位专家", "#006D72")
+    rating_group([785, 876, 967, 1058, 1149], "5 位众包评审", "#3E6082")
+    label(40, 524, "列为评审员；每个圆点代表一项 1–5 分的评分。", 29, color=muted)
+    image.save(HERE / "summeval-panel.png", optimize=True)
 
 
 def main():

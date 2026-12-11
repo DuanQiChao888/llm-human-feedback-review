@@ -15,7 +15,7 @@
   <a href="results/selection_bias/selection_curve.png"><img src="figures/overview/selection-expert.png" alt="四种预算下奖励择优相对随机选择的专家平均分增量，点击查看两种策略各自的分数" width="352"></a>
 </p>
 
-[两种策略的得分曲线](results/selection_bias/selection_curve.png) · [四项专家分的变化](results/selection_bias/expert_dimensions.png) · [逐篇结果](results/selection_bias/per_document.csv) · [预算间差值](results/selection_bias/budgets_intervals.csv) · [复算](experiments/selection_bias/README.md)
+[两种策略的得分曲线](results/selection_bias/selection_curve.png) · [四项专家分的变化](results/selection_bias/expert_dimensions.png) · [逐篇分差图](results/selection_bias/document_gains.png) · [逐篇数据](results/selection_bias/per_document.csv) · [预算间差值](results/selection_bias/budgets_intervals.csv) · [复算](experiments/selection_bias/README.md)
 
 ## 评分与偏好
 

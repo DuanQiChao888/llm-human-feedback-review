@@ -22,8 +22,8 @@ def build(out):
     r, s = full
     reading = (f"在 8,000 对训练预算下，八次抽样的同域优势均值为 "
                f"{pct(r,'difference')} 和 {pct(s,'difference')} 个百分点。")
-    credit = (f"每个任务评估 {n[0]:,}（有用性）或 {n[1]:,}（无害性）个互异对话。灰线分别对应八次训练抽样。"
-              "实心点为八次均值，误差线为按测试前文配对重抽样的 95% 区间。")
+    credit = (f"每个任务评估 {n[0]:,}（有用性）或 {n[1]:,}（无害性）个互异对话。左图每点为一次训练抽样的同域减跨域差值。"
+              "右图菱形为八次均值，横线为按测试前文配对重抽样的 95% 区间。")
     chart = [dict(key="domain_stability", title="训练抽样与跨任务迁移",
                   img="results/training_stability/domain_stability.png", pdf="results/training_stability/domain_stability.pdf",
                   source_url=DATA, locator="HH-RLHF helpful-base 与 harmless-base 官方训练和测试划分",

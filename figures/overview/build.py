@@ -39,8 +39,8 @@ def save(fig, key):
 def selection_budgets():
     summary = rows("selection_bias/summary.csv")
     panels = [
-        ("reward", "selection-proxy", "按奖励选的代理分增量", "HH-GPT-2 奖励单位", TEAL),
-        ("expert_mean", "selection-expert", "按奖励选的专家分增量", "平均分差（量表 1–5）", AMBER),
+        ("reward", "selection-proxy", "代理奖励差", "HH-GPT-2 奖励单位", TEAL),
+        ("expert_mean", "selection-expert", "专家评分差", "平均分差（1–5 分量表）", AMBER),
     ]
     budgets = [1, 2, 4, 8]
     for metric, name, title, unit, color in panels:
@@ -48,10 +48,13 @@ def selection_budgets():
         values = [float(data[n]["paired_gain"]) for n in budgets]
         lower = [value - float(data[n]["gain_low"]) for n, value in zip(budgets, values)]
         upper = [float(data[n]["gain_high"]) - value for n, value in zip(budgets, values)]
-        fig, ax = panel(title, "奖励择优减随机选择  ·  按文章配对的 95% 区间")
+        fig, ax = panel(title, "按奖励选减同池随机  ·  新闻配对 95% 区间")
+        endpoint = f"{values[-1]:+.3f}".replace("-", "−")
+        fig.text(.94, .85, f"八选一  {endpoint}", ha="right", fontsize=12,
+                 fontweight="bold", color=color)
         ax.set_position([.20, .21, .72, .46])
         ax.axhline(0, color=MUTED, linestyle="--", linewidth=.9)
-        ax.errorbar(range(4), values, yerr=[lower, upper], fmt="o-", color=color,
+        ax.errorbar(range(4), values, yerr=[lower, upper], fmt="o-" if metric == "reward" else "s-", color=color,
                     linewidth=2.1, markersize=5.8, capsize=4, zorder=3)
         ax.set_xticks(range(4), ["1", "2", "4", "8"])
         ax.set_xlim(-.22, 3.22)
@@ -150,13 +153,13 @@ def stability():
             r = next(r for r in stats if r["test_task"]==task and int(r["budget"])==budget)
             lo,est,hi = [100*float(r[s]) for s in ("train_min","difference","train_max")]
             ax.plot([lo,hi], [i+shift,i+shift], lw=2, c=col)
-            ax.scatter(est,i+shift,s=22,c=col,zorder=3)
+            ax.scatter(est, i+shift, s=25, c=col, marker="o" if task == "helpful" else "D", zorder=3)
     ax.set_yticks(range(3),["500 对","2,000 对","8,000 对"])
     ax.set_ylim(2.50,-.52);ax.set_xlim(10,26)
     ax.set_xticks([10,15,20,25]);ax.set_xlabel("差值（百分点），线段为八次极差", fontsize=9.4,color=INK)
     ax.grid(axis="x",color=LINE,linewidth=.7); ax.set_axisbelow(True)
     fig.text(.49,.635,"● 有用性",color=TEAL,fontsize=9.5)
-    fig.text(.70,.635,"● 无害性",color=AMBER,fontsize=9.5)
+    fig.text(.70,.635,"◆ 无害性",color=AMBER,fontsize=9.5)
     save(fig,"training-stability")
 
 
@@ -168,12 +171,13 @@ def ranking():
     for i,method in enumerate(methods):
         for task, col in [("helpful",TEAL),("harmless",AMBER)]:
             row=next(r for r in data if r["method"]==method and r["task"]==task)
-            ax.scatter(100*float(row["agreement"]),i,s=27,color=col,zorder=3)
+            ax.scatter(100*float(row["agreement"]), i, s=27, color=col,
+                       marker="o" if task == "helpful" else "D", zorder=3)
     ax.set_yticks(range(5),["长度","异域词项","同域词项","DeBERTa","HH-GPT-2"])
     ax.set_ylim(4.5,-.45);ax.set_xlim(32,70); ax.set_xticks([40,50,60,70],["40%","50%","60%","70%"])
     ax.grid(axis="x",color=LINE,linewidth=.7); ax.set_axisbelow(True)
     fig.text(.49,.66,"● 有用性",color=TEAL,fontsize=9.5)
-    fig.text(.70,.66,"● 无害性",color=AMBER,fontsize=9.5)
+    fig.text(.70,.66,"◆ 无害性",color=AMBER,fontsize=9.5)
     save(fig,"scorer-agreement")
 
 

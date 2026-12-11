@@ -402,9 +402,9 @@ Thomas Coste 等 · ICLR 2024 · [论文主页](https://arxiv.org/abs/2310.02743
 
 Fabbri 等为同一批新闻摘要收集两套四维评分。专家判断和众包判断都能用来检验自动评分与人的看法是否一致。两组读者的判断各有差异，分开汇总可以保留这些差异。
 
-<a href="atlas/summeval-panel.png"><img src="atlas/summeval-panel.png" alt="SummEval 专家与众包评分的采集设计" width="560"></a>
+<a href="atlas/summeval-panel.png"><img src="atlas/summeval-panel.png" alt="每份摘要对应三位专家与五位众包评审的四维评分记录" width="560"></a>
 
-图据 Fabbri 等的标注协议与公开字段重绘。选答研究的候选池由固定规则构造，评审分数只用于评价选择结果。[论文第 395–398 页](https://aclanthology.org/2021.tacl-1.24.pdf#page=5) · [作者数据和代码](https://github.com/Yale-LILY/SummEval) · [同题选答对照](../experiments/selection_bias/)
+每列是一位评审，每个圆点对应一项评分。专家和众包评审分开保留。图据 Fabbri 等的标注协议与公开字段重绘。选答研究的候选池由固定规则构造，评审分数只用于评价选择结果。[论文第 395–398 页](https://aclanthology.org/2021.tacl-1.24.pdf#page=5) · [作者数据和代码](https://github.com/Yale-LILY/SummEval) · [同题选答对照](../experiments/selection_bias/)
 
 ## 文献范围与原始文件
 

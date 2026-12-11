@@ -17,7 +17,11 @@
 <a href="../../results/selection_bias/selection_curve.png"><img src="../../results/selection_bias/selection_curve.png" width="420" alt="奖励选答与同池随机选答的代理分及专家均分"></a>
 <a href="../../results/selection_bias/expert_dimensions.png"><img src="../../results/selection_bias/expert_dimensions.png" width="352" alt="四项专家评分的同题差值与区间"></a>
 
-主图阴影为奖励选答绝对均值的文章重抽区间，水平虚线为随机选答的期望。左轴是这一冻结模型的原始分数，取最大值本身就使其期望随预算不降。右轴是 1–5 分的人工评价，两轴斜率不能直接比较。第二张图给出各维度同题差值及其区间。[各预算均值、差值和区间](../../results/selection_bias/summary.csv) · [相邻预算的增量](../../results/selection_bias/budgets_intervals.csv) · [逐文章结果](../../results/selection_bias/per_document.csv) · [800 个候选的系统 ID、分数与输入长度](../../results/selection_bias/candidates.csv)
+主图实线和虚线分别给出奖励选答与同池随机的均值。各面板下方列出八选一相对随机选答的差值和按新闻配对重抽的 95% 区间。左轴是这一冻结模型的原始分数，取最大值本身就使其期望随预算不降。右轴是 1–5 分的人工评价，两轴斜率不能直接比较。分项图按预算使用相同的横轴。下图将八选一的 100 个逐篇专家分差从低到高排列。每根柱子对应一篇新闻，空心菱形标出持平的文章。
+
+<a href="../../results/selection_bias/document_gains.png"><img src="../../results/selection_bias/document_gains.png" width="540" alt="八选一相对同篇随机期望的专家分差，48 篇更低、1 篇相同、51 篇更高"></a>
+
+[各预算均值、差值和区间](../../results/selection_bias/summary.csv) · [相邻预算的增量](../../results/selection_bias/budgets_intervals.csv) · [逐文章结果](../../results/selection_bias/per_document.csv) · [800 个候选的系统 ID、分数与输入长度](../../results/selection_bias/candidates.csv)
 
 | 候选数 | 奖励选答的代理分 | 奖励选答的专家综合分 | 专家综合分相对随机的差（95% 区间） |
 | ---: | ---: | ---: | ---: |

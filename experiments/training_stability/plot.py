@@ -1,4 +1,4 @@
-"""Plot training-draw variation and prompt-bootstrap intervals from two CSVs."""
+"""Show training-draw variation separately from test-context bootstrap intervals."""
 import argparse
 import csv
 from pathlib import Path
@@ -7,11 +7,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+INK = "#21343D"
+MUTED = "#46575F"
+GRID = "#DCE3E4"
 
 
 def read_csv(path):
@@ -20,51 +21,76 @@ def read_csv(path):
 
 
 def draw(result_dir):
-    stats = read_csv(result_dir / "summary.csv")
-    draws = read_csv(result_dir / "by_seed.csv")
-    families = {f.name for f in font_manager.fontManager.ttflist}
-    font = next((n for n in ("Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
-                             "WenQuanYi Zen Hei", "SimHei") if n in families), None)
-    zh = font is not None
-    plt.rcParams.update({"font.family": ([font, "DejaVu Sans"] if zh else "DejaVu Sans"),
-                         "font.size": 10, "pdf.fonttype":42, "axes.unicode_minus":False})
-    fig, axes = plt.subplots(1, 2, figsize=(8, 3.55), sharey=True)
-    colors = ["#176958", "#97502D"]
-    for i, (ax, task, name) in enumerate(zip(axes, ["helpful", "harmless"],
-                                              ["有用性", "无害性"] if zh else ["Helpful", "Harmless"])):
-        sub = [r for r in stats if r["test_task"] == task]
-        x = np.arange(len(sub))
-        for seed in sorted({r["seed"] for r in draws}):
-            group = [r for r in draws if r["test_task"] == task and r["seed"] == seed]
-            ax.plot(x, [100*float(r["difference"]) for r in group], color="#ABB6B5", lw=.95, zorder=1)
-        y = [100*float(r["difference"]) for r in sub]
-        errors = [[value-100*float(r["test_lo"]) for value,r in zip(y,sub)],
-                  [100*float(r["test_hi"])-value for value,r in zip(y,sub)]]
-        ax.errorbar(x, y, yerr=errors, capsize=4, fmt="o-", lw=2, ms=6,
-                    color=colors[i], zorder=2)
-        ax.set_title(f"{name}  ·  n = {int(sub[0]['pairs']):,}", loc="left", fontweight="bold", pad=8)
-        ax.set_xticks(x, [f"{int(r['budget']):,}" for r in sub])
-        ax.set_xlim(-.24,len(x)-.76)
-        ax.axhline(0, color="#849291", lw=.9, ls="--")
-        ax.spines[["top","right","left"]].set_visible(False)
-        ax.spines["bottom"].set_color("#ABB6B5")
-        ax.grid(axis="y", color="#E3E8E7", lw=.6)
-        ax.tick_params(length=0, pad=5)
+    summary = read_csv(result_dir / "summary.csv")
+    by_seed = read_csv(result_dir / "by_seed.csv")
+    fonts = {f.name for f in font_manager.fontManager.ttflist}
+    candidates = ("Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+                  "WenQuanYi Zen Hei", "SimHei")
+    font = next((family for family in candidates if family in fonts), None)
+    with plt.rc_context({"font.family": [font, "DejaVu Sans"] if font else "DejaVu Sans",
+                         "font.size": 8.2, "axes.labelcolor": INK, "xtick.color": MUTED,
+                         "pdf.fonttype": 42, "axes.unicode_minus": False}):
+        plot_estimates(result_dir, summary, by_seed, chinese=bool(font))
+
+
+def plot_estimates(result_dir, summary, by_seed, chinese):
+    fig = plt.figure(figsize=(146 / 25.4, 3.04))
+    raw = fig.add_axes([.184, .16, .322, .626])
+    interval = fig.add_axes([.560, .16, .318, .626], sharex=raw, sharey=raw)
+    for ax in (raw, interval):
+        ax.set(xlim=(10, 28), ylim=(5.79, -.75), xticks=(10, 15, 20, 25), yticks=[])
+        ax.grid(axis="x", lw=.55, color=GRID)
         ax.set_axisbelow(True)
-        ax.set_xlabel("训练回答对数" if zh else "Training pairs", labelpad=6)
-    axes[0].set_ylabel("同域减跨域（百分点）" if zh else "In-domain minus transfer (pp)")
-    axes[0].yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    fig.legend(handles=[
-        Line2D([],[],color="#ABB6B5",label="八次训练抽样" if zh else "Eight training draws"),
-        Line2D([],[],color="#334945",marker="o",label="均值与测试题 95% 区间" if zh else "Mean and 95% test-context interval")
-    ],loc="upper center", ncols=2, bbox_to_anchor=(.5,1.02), frameon=False, fontsize=9)
-    fig.subplots_adjust(left=.10,right=.98,top=.79,bottom=.18,wspace=.13)
-    fig.savefig(result_dir / "domain_stability.png", dpi=175, facecolor="white", bbox_inches="tight")
-    fig.savefig(result_dir / "domain_stability.pdf", facecolor="white", bbox_inches="tight")
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color(GRID)
+        ax.tick_params(length=0, pad=4, labelsize=8)
+    for x, heading, description in [
+        (.184, "A   训练抽样" if chinese else "A   Training draws",
+         "每点为一次训练抽样" if chinese else "One dot per fitted seed"),
+        (.560, "B   测试前文重抽样" if chinese else "B   Test-context bootstrap",
+         "均值与配对 95% 区间" if chinese else "Mean and paired 95% interval"),
+    ]:
+        fig.text(x, .954, heading, fontsize=9.5, weight="bold", color=INK)
+        fig.text(x, .875, description, fontsize=8.0, color=MUTED)
+    fig.text(.976, .811, "均值" if chinese else "Mean", fontsize=7.9, ha="right", color=MUTED)
+    left_labels = matplotlib.transforms.blended_transform_factory(fig.transFigure, raw.transData)
+    for task, base, label, color in [
+        ("helpful", 0.0, "有用性" if chinese else "Helpful", "#00676C"),
+        ("harmless", 3.22, "无害性" if chinese else "Harmless", "#954F25"),
+    ]:
+        group = sorted((r for r in summary if r["test_task"] == task), key=lambda r: int(r["budget"]))
+        n = int(group[0]["pairs"])
+        raw.text(.007, base-.34, f"{label}  ·  {n:,}", ha="left", va="center",
+                 fontsize=8.1, weight="bold", color=INK, transform=left_labels)
+        for j, row in enumerate(group):
+            budget = int(row["budget"])
+            y = base + .35 + j*.87
+            # An offset strip separates coincident values; the seed fixes the offset.
+            seeds = sorted((int(r["seed"]), 100*float(r["difference"])) for r in by_seed
+                           if r["test_task"] == task and int(r["budget"]) == budget)
+            if len(seeds) != int(row["seeds"]):
+                raise ValueError(f"Missing training draws for {task}, budget {budget}")
+            offsets = np.linspace(-.22, .22, len(seeds))
+            raw.scatter([v for _, v in seeds], y + offsets, s=12, marker="o",
+                        color=color, linewidths=.4, edgecolors="white", zorder=3)
+            mean, lo, hi = (100*float(row[key]) for key in ("difference", "test_lo", "test_hi"))
+            interval.errorbar(mean, y, xerr=[[mean-lo], [hi-mean]], fmt="D", ms=4.4,
+                              color=color, capsize=2.7, lw=1.25, zorder=3)
+            raw.text(.158, y, f"{budget:,}", ha="right", va="center", fontsize=8,
+                     color=INK, transform=left_labels)
+            raw.text(.976, y, f"{mean:.2f}", ha="right", va="center", fontsize=8.3,
+                     color=INK, transform=left_labels)
+    fig.text(.008, .828, "任务 / 训练对数" if chinese else "Task / train pairs",
+             ha="left", va="center", fontsize=7.6, color=MUTED)
+    fig.text(.525, .025, "同域减跨域的吻合率差（百分点）" if chinese else
+             "In-domain minus cross-domain agreement (percentage points)",
+             ha="center", color=INK, fontsize=8.2)
+    for extension in ("png", "pdf"):
+        fig.savefig(result_dir / f"domain_stability.{extension}", dpi=360, facecolor="white")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", type=Path, default=ROOT/"results/training_stability")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results", type=Path, default=ROOT / "results/training_stability")
     draw(parser.parse_args().results)
