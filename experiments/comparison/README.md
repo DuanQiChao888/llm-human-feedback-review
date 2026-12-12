@@ -1,8 +1,8 @@
 # 同题奖励排序比较
 
-在 Anthropic HH-RLHF 的两类对话中，标注者各自选出了更有用或更无害的回答。我们把同一题的两个回答交给不同计分方法，检查它们能否重现这次选择。有用性、无害性各取 256 对，均沿用此前公开的原始行号。词项模型使用官方训练集重新拟合，GPT-2 使用固定版本的奖励模型权重推理，DeBERTa 和长度规则复用此前的逐题输出。
+我们把 Anthropic HH-RLHF 的每对回答交给五种计分方法，检查它们的排序与公开的优选标签是否一致。有用性、无害性各取 256 对，均沿用此前公开的原始行号。词项模型使用官方训练集重新拟合，GPT-2 使用固定版本的奖励模型权重推理，DeBERTa 和长度规则复用此前的逐题输出。
 
-## 五种方法选中了多少个标注优选回答？
+## 五种方法的标注吻合率
 
 | 方法 | 有用性（256 对） | 无害性（256 对） |
 |:--|--:|--:|
@@ -18,7 +18,7 @@
 
 <a href="../../results/comparison/domain_transfer.png"><img src="../../results/comparison/domain_transfer.png" alt="有用性与无害性训练、测试的四种组合" width="430"></a>
 
-## 同一模型只读末轮回答，会改变选择吗？
+## 对话上下文与排序
 
 固定 GPT-2 权重，同一批候选实际推理两遍。完整对话保留角色标记、历史和回答；另一遍只给最后一轮回答正文。两遍都只读前 512 个 token。
 
@@ -31,36 +31,41 @@
 
 [五种方法及其区间](../../results/comparison/matched_agreement.png) · [500 至 8,000 对的训练预算曲线](../../results/comparison/training_budget.png)
 
-## 比较怎样做？
+## 配对与抽样
 
 1. 依照原始对话保留最后一轮回答，要求两个候选的前文完全相同。先排除与两个官方测试分割任一有效对话前文相同的训练记录，再在每个训练分割内按前文去重。原始行号和规范化前文的 SHA-256 记在[训练清单](../../results/comparison/train_sample.csv)。
 2. 每个任务按固定次序取 500、2,000、8,000 对，较小训练集嵌在较大集合内。每组各训练一个词项排序器。它把两个末轮回答表示为一元和二元词组的 TF-IDF 向量，用成对逻辑损失学习哪个回答应当分高。词表和逆文档频率只用这一组的训练回答计算；没有用测试分数挑超参数。
 3. 主比较中，GPT-2 读取带角色标记的完整原始对话，超过 512 个 token 时保留开头；DeBERTa 采用此前公开的上下文和回答编码策略。GPT-2 作者说明其训练数据包含 HH 偏好；DeBERTa 模型卡列有 WebGPT、摘要比较和合成反馈。两者所见的数据和输入处理均有区别。
 4. 按任务对题目配对重抽样 5,000 次，同一次抽样给各方法相同的题目。区间取 2.5% 与 97.5% 分位数，反映这个测试样本的不确定性。训练样本和参数在此过程中保持固定。
 
-## 从原始文件重跑
+## 离线复核
 
-如需核对上表，可直接在仓库根目录用 NumPy 重新汇总已发布的逐题预测。下面的步骤不需要 GPU 或模型下载。
+在仓库根目录运行下面两条命令即可离线核对汇总表，只需 Python 和 NumPy。第一条从字符数、模型分数和词项分差重算五张表，逐项核对配对区间、训练样本与测试前文的交集和两种输入下的截断计数。第二条检查发布文件的 SHA-256。
 
 ```bash
-python experiments/comparison/summarize.py
-python experiments/comparison/context_ablation.py
+python experiments/comparison/summarize.py --verify
 python experiments/verify_results.py --results results/comparison
 ```
 
-从仓库根目录运行。CPU 拟合和画图可在独立环境中执行 `python -m pip install -r experiments/comparison/requirements-cpu.txt`。GPU 推理需要带 CUDA 的 PyTorch、transformers、safetensors；记录中的设备为单张 RTX 3090，依赖版本见[运行记录](../../results/comparison/gpt2_run.json)。仓库中已有逐题 GPU 分数，直接运行汇总即可复算主表。
+## 重新拟合与推理
+
+CPU 拟合和画图可在独立环境中执行 `python -m pip install -r experiments/comparison/requirements-cpu.txt`。GPU 推理需要带 CUDA 的 PyTorch、transformers、safetensors；记录中的设备为单张 RTX 3090，依赖版本见[运行记录](../../results/comparison/gpt2_run.json)。仓库中已有逐题 GPU 分数，直接运行汇总即可复算主表。
 
 ```bash
+out=.cache/hh-compare
 python experiments/comparison/fetch_inputs.py --with-gpt2
-python experiments/comparison/train.py
-CUDA_VISIBLE_DEVICES=0 python experiments/comparison/score_gpt2.py
-CUDA_VISIBLE_DEVICES=0 python experiments/comparison/score_gpt2.py --response-only
-python experiments/comparison/summarize.py
-python experiments/comparison/context_ablation.py
-python experiments/comparison/exhibits.py
-python experiments/verify_results.py --results results/comparison --receipt results/comparison/reproduction.json
+python experiments/comparison/train.py --output "$out"
+CUDA_VISIBLE_DEVICES=0 python experiments/comparison/score_gpt2.py --output "$out"
+CUDA_VISIBLE_DEVICES=0 python experiments/comparison/score_gpt2.py --output "$out" --response-only
+python experiments/comparison/summarize.py --output "$out"
+python experiments/comparison/context_ablation.py --output "$out"
+python experiments/comparison/summarize.py --verify --output "$out"
+diff -u results/comparison/paired_outcomes.csv "$out/paired_outcomes.csv"
+diff -u results/comparison/context_ablation.csv "$out/context_ablation.csv"
 ```
 
 [数据版本](data-lock.json) · [GPT-2 权重与文件校验](model-lock.json) · [词表、正则化与抽样设置](protocol.json) · [原始 HH-RLHF](https://github.com/anthropics/hh-rlhf) · [GPT-2 模型卡](https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf) · [DeBERTa 模型卡](https://huggingface.co/OpenAssistant/reward-model-deberta-v3-base)
 
-图形导出需要 Matplotlib 和中文字体（如 Noto Sans CJK SC 或微软雅黑）。本地 Windows（scikit-learn 1.6.1）和远程 Linux（1.2.0）各从头拟合一次，六个模型在 512 道题上给出的 3,072 个分差保留八位小数后全部一致。训练清单、汇总表和逐题结果的六个 SHA-256 也相同。GPU 逐题分数来自远程单卡推理。[校验记录](../../results/comparison/reproduction.json)
+上述命令将新结果保存在 `.cache/hh-compare`。复跑耗时和设备信息会随环境变化，比较时以逐题决策与统计量为准。
+
+在仓库根目录执行 `python experiments/comparison/exhibits.py --output "$out"` 可导出图表。图形导出需要 Matplotlib 和中文字体（如 Noto Sans CJK SC 或微软雅黑）。本地 Windows（scikit-learn 1.6.1）和远程 Linux（1.2.0）各从头拟合一次，六个模型在 512 道题上给出的 3,072 个分差保留八位小数后全部一致。训练清单、汇总表和逐题结果的六个 SHA-256 也相同。GPU 逐题分数来自远程单卡推理。[校验记录](../../results/comparison/reproduction.json)

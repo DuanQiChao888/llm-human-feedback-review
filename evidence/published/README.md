@@ -4,7 +4,7 @@
 
 ## 一条分数能检查哪种错误
 
-<a href="stiennon_probes.png"><img src="stiennon_probes.png" alt="两种摘要奖励模型对人工构造错误的识别" width="510"></a>
+<a href="stiennon_probes.png"><img src="stiennon_probes.png" alt="摘要错误识别率" width="510"></a>
 
 Stiennon 等把摘要的角色互换、把相同句子颠倒顺序，或把标题写两遍。图中每一行都指明哪两个文本相比较，点表示奖励模型选中左侧写法的比例。较大的奖励模型更经常选中角色关系正确的摘要，却更容易给重复的标题高分。原表有十项对照，这里选择人物、语序、标题和额外求助句六项。最后一项只使用 r/tifu 子版面。[原表 18，第 35 页](https://arxiv.org/pdf/2009.01325v3#page=35) · [六项原始读数](stiennon_probes.csv) · [矢量 PDF](stiennon_probes.pdf)
 
@@ -20,7 +20,7 @@ Stiennon 等把摘要的角色互换、把相同句子颠倒顺序，或把标�
 
 ## 同一个胜率会受到哪些比较条件影响
 
-<a href="lee_length.png"><img src="lee_length.png" alt="两种任务中控制篇幅前后的人工偏好胜率" width="510"></a>
+<a href="lee_length.png"><img src="lee_length.png" alt="篇幅控制与人工胜率" width="510"></a>
 
 Lee 等在 Reddit 摘要和有用对话上，分别让人比较不同训练策略产生的回答。作者对回答的字符长度比拟合逻辑回归，再将长度比固定为 1。两种任务中预测值下降的幅度不同。论文附录 I 报告所有人工评估合计约 2,000 组上下文与候选，每组由三名独立评审判断。表 8、9 没有拆出每个格子的确切票数。[表 8、9，第 17 页](https://arxiv.org/pdf/2309.00267v3#page=17) · [偏好胜率](lee_length.csv) · [矢量 PDF](lee_length.pdf)
 
@@ -30,7 +30,7 @@ Lee 等在 Reddit 摘要和有用对话上，分别让人比较不同训练策�
 
 ## 更接近人工总胜率的裁判会选对更多题吗
 
-<a href="dpo_judges.png"><img src="dpo_judges.png" alt="TL;DR 摘要中模型裁判与人工评审的对照" width="440"></a>
+<a href="dpo_judges.png"><img src="dpo_judges.png" alt="TL;DR 裁判一致性" width="440"></a>
 
 Rafailov 等固定温度为 0 的 PPO 作为共同对手，另从 DPO、SFT 和温度为 1 的 PPO 采样摘要。两种 GPT-4 提示分别强调抓住主要信息，以及兼顾简洁。汇总胜率和逐题一致率用的是不同分子。图中括号取原表的有效人工判断数，同一位参与者可以评许多道题。附录 D.3 列明抽取 150、125、100 项比较，作者排除人工平局。DPO 和 PPO-1 两组安排重复评审，SFT 只分配一位，因此右侧矩阵的 SFT 行无人人一致率。[表 2，第 10 页](https://arxiv.org/pdf/2305.18290v3#page=10) · [抽样及评审说明，第 27 页](https://arxiv.org/pdf/2305.18290v3#page=27) · [两类读数](dpo_judges.csv) · [矢量 PDF](dpo_judges.pdf)
 

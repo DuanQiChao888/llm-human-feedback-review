@@ -23,7 +23,7 @@ def fetch(cache, spec):
     try:
         with NamedTemporaryFile(dir=dest.parent, delete=False) as out:
             temp = Path(out.name)
-            req = Request(spec["url"], headers={"User-Agent": "course-comparison/1"})
+            req = Request(spec["url"], headers={"User-Agent": "hh-reward-comparison/1"})
             with urlopen(req, timeout=100) as response:
                 shutil.copyfileobj(response, out, 1024 * 1024)
         if temp.stat().st_size != spec["size"] or sha(temp) != spec["sha256"]:

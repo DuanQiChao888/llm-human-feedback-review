@@ -1,4 +1,8 @@
-# 两项人类偏好数据实验
+# 人类偏好与选答评测
+
+[评分器与正文对照](selection_bias/README.md) · [任务迁移](comparison/README.md) · [训练稳定性](training_stability/README.md) · [属性与偏好](paper_reproduction/README.md)
+
+## 长度基准与偏好分歧
 
 两项分析使用作者发布的人工标签。第一项检验选择较长回答能在多大程度上还原发布的偏好标签，第二项检查面对同一对回答时评分员是否选择同一边。所有输入、过滤步骤和结果均可在 CPU 上复算。
 

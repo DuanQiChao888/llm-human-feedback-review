@@ -1,18 +1,46 @@
 # 固定候选池上的奖励选答
 
-同一篇新闻有八份内容不同的机器摘要。让奖励模型从其中的一份、两份、四份或八份里选答，再查它所选摘要在既有人工评审中得了多少分。运行使用 SummEval 专家标注和在 HH 对话偏好上训练的冻结 GPT-2 奖励模型。专家分从未进入打分提示、候选抽样或选答过程。[SummEval 论文](https://aclanthology.org/2021.tacl-1.24/) · [作者数据说明](https://github.com/Yale-LILY/SummEval/tree/81b59ad53d63cb6009764240853c91235a44e238) · [奖励模型版本](https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/tree/c0e0588f26668c4f95e63d5d309e9365afaeb9b8)
+同一篇新闻有八份内容不同的机器摘要。让奖励模型从其中的一份、两份、四份或八份里选答，再查它所选摘要在既有人工评审中得了多少分。第一套评分器是用 HH 对话偏好训练的 GPT-2，第二套是 OpenAssistant DeBERTa-v3-base。两套流程共用同一批新闻和摘要。专家评分只在选答结束后使用。[SummEval 论文](https://aclanthology.org/2021.tacl-1.24/) · [作者数据说明](https://github.com/Yale-LILY/SummEval/tree/81b59ad53d63cb6009764240853c91235a44e238) · [奖励模型版本](https://huggingface.co/philomath-1209/gpt2-reward_model_hh-rlhf/tree/c0e0588f26668c4f95e63d5d309e9365afaeb9b8)
+
+## 评分器与正文对照
+
+<p align="center"><a href="../../results/selection_bias/scorer_controls.png"><img src="../../results/selection_bias/scorer_controls.png" alt="专家分差与八选一配对对照" width="600"></a></p>
+
+| 对照 | N = 2 | N = 4 | N = 8 | 八选一配对 95% 区间 |
+|:--|--:|--:|--:|--:|
+| DeBERTa − GPT-2 | +0.229 | +0.360 | +0.473 | [+0.302, +0.643] |
+| 对应新闻 − 错配新闻 | +0.022 | +0.056 | +0.058 | [−0.038, +0.159] |
+| 对应新闻 − 无正文 | +0.002 | +0.023 | +0.016 | [−0.088, +0.114] |
+
+表内为同篇选中摘要的专家综合分之差。N = 1 时三行都为零。两套评分器的训练数据、分词方式与输入模板同时变化。[DeBERTa 模型卡](https://huggingface.co/OpenAssistant/reward-model-deberta-v3-base/tree/7dab4156e63944834c3aae169c3fe83955672cff)列出的训练资料包括摘要偏好数据。两者的差值反映整套评分流程的表现。八选一的众包综合分差为 +0.039 [−0.094, +0.180]，比专家分差小。模型各自的奖励分只在本模型和同一输入条件内比较。
+
+**正文对照**固定 DeBERTa、任务指令和八份摘要。按正文词元数和新闻编号排序，相邻新闻配成 50 组。给每篇新闻分别提供对应原文的开头、另一篇等长的开头或仅保留任务指令。前两种输入共用可见长度，取两篇正文长度和剩余窗口的最小值。每池为最长摘要预留位置。800 份摘要都完整保留，78 篇新闻仅取开头，可见正文为 122–430 个词元。涉及换文的区间按 50 对新闻共同重抽，其余按 100 篇新闻重抽，各 5,000 次。
+
+恢复对应新闻后，699/800 份摘要的奖励上升，92/100 篇新闻的池内平均奖励上升。给同一篇的每份摘要加上相同分数，排名会保持原样。逐对检查后，同篇 2,800 对摘要里有 946 对次序翻转，八选一有 72 篇更换首选。其中 40 篇专家分升高，30 篇降低，2 篇换了摘要但得分相同。另 28 篇首选相同。四选一的专家均分增量为 +0.056 [+0.006, +0.106]，八选一的区间包含零。各候选数的区间分别计算。
+
+[各预算均值](../../results/selection_bias/scorer_transfer/summary.csv) · [同篇配对差](../../results/selection_bias/scorer_transfer/paired.csv) · [首选重合率](../../results/selection_bias/scorer_transfer/agreement.csv) · [分数与排序](../../results/selection_bias/scorer_transfer/context.csv) · [逐候选与错配编号](../../results/selection_bias/scorer_transfer/scores.csv)
+
+## 逐系统剔除
+
+<p align="center"><a href="../../results/selection_bias/system_influence.png"><img src="../../results/selection_bias/system_influence.png" width="535" alt="两个评分器的逐系统剔除结果"></a></p>
+
+对每个系统各做一次剔除。含该系统的文章从八份候选减到七份，其余文章保留八份。剔除前后都枚举相同大小的子集，在各自子集里重新算择优与随机的专家分差。图中每一点是剔除后的分差减去剔除前的分差。七选一是所有文章共同支持的最大预算。[结果表](../../results/selection_bias/system_sensitivity.csv)还给出二选一、四选一和事实一致性。表中 pool_count 与 wins_at_8 分别为原始八份候选中该系统出现和获选的篇数。
+
+七选一时，移除 M20 使 GPT-2 的专家分差提高 0.149 分。DeBERTa 对 M11 的变化最大，移除后分差下降 0.087 分。分差会随随机基准移动。例如 DeBERTa 移除 M11 后，获选摘要的均分变化很小，随机均分却明显提高。判断一个系统的影响需要同时看这两个数值。
+
+每次按文章重抽时，同一批索引同时用于原始估计和 16 个剔除估计。对每个评分器、候选数和指标，各取 5,000 次重抽中 16 个变化量相对原估计的最大绝对偏差，以其 95% 分位数为共同半宽。图中为这一组 16 个系统的同时区间。各模型、预算和指标间未做联合校正。数据表另列逐项区间，供复核。
 
 ## 候选与评价
 
 - **固定池。** 作者标注文件中有 100 篇新闻、16 个系统、1,600 份摘要。文章 ID 与固定版本 CNN/DailyMail 测试集逐篇匹配。每篇按“固定种子／文章 ID／系统 ID”的 SHA-256 排序，依次选八个不同系统的不同摘要。去重依据 Unicode NFKC、大小写折叠和空白归一化后的全文。每篇只选一次，四档预算共享同一组八份原始回答。
 - **选择规则。** 对八个候选的均匀随机排列取前 N 份。预算 N=1、2、4、8 各有 8、28、70、1 种不同前缀集合。枚举所有集合，在同一集合上分别取代理分最高者和均匀随机选答的精确期望。最高分并列时等概率处理。每个预算的边际期望等价于对所有嵌套顺序求平均。随机曲线恒定，N=1 两种方法必然相同。
-- **奖励输入。** 每篇用相同的摘要指令、同样长的文章开头和候选原文构成一批。512 词元的窗口先给该池最长摘要预留位置，且至少能容纳 32 个原文词元，再放入文章开头。模型卡声明的偏好训练数据是 HH；这项比较考察的是将对话奖励迁到新闻摘要后的表现。[数据及权重固定版本](data-lock.json) · [输入配方与种子](protocol.json)
+- **GPT-2 输入。** 每篇用相同的摘要指令、同样长的文章开头和候选原文构成一批。512 词元的窗口先给该池最长摘要预留位置，且至少能容纳 32 个原文词元，再放入文章开头。模型卡声明的偏好训练数据是 HH；这项比较考察的是将对话奖励迁到新闻摘要后的表现。[数据及权重固定版本](data-lock.json) · [输入配方与种子](protocol.json)
 - **独立评价。** 每份摘要有三份专家评分。分别平均连贯性、事实一致性、流畅性、相关性四个维度，再等权平均得到 1–5 分综合指标。四维等权是本分析的约定。附带的众包指标同样计算，使用每份摘要的五份众包记录。“独立”指评分来自既有的另一种评价过程；原作者说明部分争议样本在专家复评时可查看其他人第一轮的判断。三份评分不作为三个独立样本。
 - **不确定性。** 100 篇文章等权。每篇先求同池两规则的差，再以文章为单位配对重抽 5,000 次。区间取 2.5% 和 97.5% 分位数。各预算共用抽样索引；区间以已经固定的候选池、权重和标注为条件。四维拆分和众包对照为次级描述，未作多重比较校正。
 
 专家均分在某些维度接近量表上限。800 份固定摘要中，653 份的事实一致性均分已为 5，566 份的流畅性均分已为 5。这两项可上升的空间小，分数变化还需要结合连贯性、相关性与量表分布理解。结果表另外给出所选摘要的词元数，便于检查篇幅是否随预算变化。
 
-## 数据与图
+## GPT-2 的选答分布
 
 <a href="../../results/selection_bias/selection_curve.png"><img src="../../results/selection_bias/selection_curve.png" width="420" alt="奖励选答与同池随机选答的代理分及专家均分"></a>
 <a href="../../results/selection_bias/expert_dimensions.png"><img src="../../results/selection_bias/expert_dimensions.png" width="352" alt="四项专家评分的同题差值与区间"></a>
@@ -34,23 +62,38 @@
 
 代理读取了全部 800 份候选摘要；限于输入窗口，100 篇新闻中有 70 篇只读了开头。所见分歧对应这一对话奖励模型、这批新闻和这八份候选的选答条件。
 
-## 复跑
+## 离线复算
 
-在仓库根目录，已有逐候选分数时，仅需 NumPy 即可复核全部数值。绘图另需 Matplotlib，安装中文字体可输出中文坐标。
+在仓库根目录运行。核验只需 Python 与 NumPy，绘图另需 Matplotlib。中文字体可用 Noto Sans CJK SC 或微软雅黑。
 
 ```bash
 python experiments/selection_bias/analyze.py --verify
+python experiments/selection_bias/scorer_transfer.py --verify
+python experiments/selection_bias/system_sensitivity.py --verify
 python experiments/selection_bias/plot.py
+python experiments/selection_bias/plot_controls.py
 ```
 
-从原始数据与权重重跑还需要 PyArrow、PyTorch、Transformers 和 safetensors。输入获取与模型权重校验复用同库的下载器。文章和摘要原文保存在本地缓存，不随结果发布。
+## 双卡评分
+
+实际运行采用 Python 3.10、CUDA 版 PyTorch 2.11、Transformers 4.41.2 和两张 RTX 3090。已有匹配的 CUDA 版 PyTorch 时，可按以下步骤运行。模型下载、数据校验与离线核验分开执行。将 0 和 1 换成可用的 GPU 编号，单卡也可以只传一个编号。
 
 ```bash
-python experiments/selection_bias/fetch.py --cache .cache/selection_bias --with-model
-python experiments/selection_bias/score.py --cache .cache/selection_bias --model-cache .cache/selection_bias --device cpu --threads 4
-python experiments/selection_bias/analyze.py
-python experiments/selection_bias/analyze.py --verify
-python experiments/selection_bias/plot.py
+python -m pip install numpy pyarrow transformers==4.41.2 tokenizers==0.19.1 huggingface-hub==0.23.4 safetensors==0.4.5 sentencepiece==0.2.0
+python experiments/selection_bias/fetch.py
+python experiments/neural/fetch_model.py --model-dir .cache/deberta
+python experiments/selection_bias/scorer_transfer.py --devices 0 1 --out .cache/transfer-run
+python experiments/selection_bias/scorer_transfer.py --out .cache/transfer-run --verify
 ```
 
-设备、模型版本、截断数量和用时见[实际推理记录](../../results/selection_bias/inference.json)。[结果校验记录](../../results/selection_bias/reproduction.json)可用于比对下载后的逐题输出。CPU 与 GPU 均可运行；跨设备浮点尾差可能改变极接近的代理分。
+每对互换新闻在同一张卡上处理。两张卡各处理 50 篇、400 份候选和 1,200 个输入。[运行记录](../../results/selection_bias/scorer_transfer/run.json) · [文件摘要与重抽单位](../../results/selection_bias/scorer_transfer/reproduction.json) · [权重清单](../neural/model-lock.json)
+
+以上命令复用已发布的 GPT-2 逐候选表。单独从头构造 GPT-2 基准可运行下列命令，输出写入独立目录。原始新闻与摘要留在本地缓存。
+
+```bash
+python experiments/selection_bias/fetch.py --with-model
+python experiments/selection_bias/score.py --cache .cache/selection_bias --model-cache .cache/selection_bias --device cuda:0 --out .cache/gpt2-run
+python experiments/selection_bias/analyze.py --out .cache/gpt2-run
+```
+
+[GPT-2 推理配置](../../results/selection_bias/inference.json) · [GPT-2 校验清单](../../results/selection_bias/reproduction.json) · [源数据版本](data-lock.json)

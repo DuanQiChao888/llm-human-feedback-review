@@ -45,8 +45,9 @@ def split_test(cache):
                 rows.append(((task, line), preferred, other, history, identity))
                 counts["kept"] += 1
         audit[task] = dict(counts)
-    assert len(set(r[-1] for r in rows)) == len(rows)
-    assert not anchor_histories.intersection(r[-1] for r in rows)
+    heldout = {r[-1] for r in rows}
+    if len(heldout) != len(rows) or not heldout.isdisjoint(anchor_histories):
+        raise ValueError("Repeated or previously evaluated test contexts")
     return rows, all_histories, audit
 
 
@@ -94,6 +95,8 @@ def main():
     tests, heldout, audit = split_test(args.cache)
     subsets = {task: np.array([r[0][0] == task for r in tests]) for task in TASKS}
     pools = {task: train_pool(args.cache, task, heldout) for task in TASKS}
+    if any(len(pool) < max(BUDGETS) for pool in pools.values()):
+        raise ValueError("Not enough unique training contexts for the largest budget")
     predictions = {}
     fits = []
     for task in TASKS:

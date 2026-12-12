@@ -25,17 +25,16 @@
 ```bash
 python -m pip install -r experiments/comparison/requirements-cpu.txt
 python experiments/comparison/fetch_inputs.py --cache .cache/hh-base
-python experiments/training_stability/run.py --cache .cache/hh-base
-python experiments/training_stability/plot.py
-python experiments/training_stability/exhibits.py
-python experiments/training_stability/verify.py
+python experiments/training_stability/run.py --cache .cache/hh-base --output .cache/hh-stability
+python experiments/training_stability/verify.py --results .cache/hh-stability
+diff -u results/training_stability/summary.csv .cache/hh-stability/summary.csv
 ```
 
 [输入文件与 SHA-256](../comparison/data-lock.json) · [筛选计数](../../results/training_stability/protocol.json) · [双环境复核](../../results/training_stability/reproduction.json)
 
-只核对已发布的结果时，可单独运行最后一条命令。它从 198,048 个逐题胜、平、负记录重算各个种子的两类吻合率、八次抽样范围和全部六个测试区间。
+离线核对发布结果只需运行 `python experiments/training_stability/verify.py`。脚本检查 4,126 个前文的唯一性和 48 个模型的预测是否齐全，再从 198,048 条胜、平、负记录重算两类吻合率、抽样范围、样本标准差、正差值次数和六个配对区间。
 
-### 这些数据能回答什么
+### 迁移差的解释
 
 两套模型使用相同的特征、损失、预算与测试回答，重复训练后仍出现明显的同域优势。这里估计的是两个 HH 数据分割之间的整体迁移差。两类分割的提问主题、回答风格与标注目标一起变化，现有数据无法分解它们各自的贡献。
 

@@ -1,7 +1,7 @@
 [
   {
     "key": "stiennon_probes",
-    "title": "两种摘要奖励模型对人工构造错误的识别",
+    "title": "摘要错误识别率",
     "img": "evidence/published/stiennon_probes.png",
     "pdf": "evidence/published/stiennon_probes.pdf",
     "source_url": "https://arxiv.org/pdf/2009.01325v3#page=35",
@@ -12,7 +12,7 @@
   },
   {
     "key": "lee_length",
-    "title": "两种任务中控制篇幅前后的人工偏好胜率",
+    "title": "篇幅控制与人工胜率",
     "img": "evidence/published/lee_length.png",
     "pdf": "evidence/published/lee_length.pdf",
     "source_url": "https://arxiv.org/pdf/2309.00267v3#page=17",
@@ -23,7 +23,7 @@
   },
   {
     "key": "dpo_judges",
-    "title": "TL;DR 摘要中模型裁判与人工评审的对照",
+    "title": "TL;DR 裁判一致性",
     "img": "evidence/published/dpo_judges.png",
     "pdf": "evidence/published/dpo_judges.pdf",
     "source_url": "https://arxiv.org/pdf/2305.18290v3#page=10",
@@ -34,7 +34,7 @@
   },
   {
     "key": "lee_original",
-    "title": "RLAIF 与 RLHF 的原文评价表",
+    "title": "RLAIF 与 RLHF 的人工评价",
     "img": "evidence/published/lee_original.png",
     "pdf": "evidence/published/lee_original.pdf",
     "source_url": "https://arxiv.org/pdf/2309.00267v3#page=6",

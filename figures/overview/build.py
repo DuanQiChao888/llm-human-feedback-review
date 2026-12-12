@@ -71,7 +71,7 @@ def rating_heatmap():
     grid = [[0.] * 7 for _ in range(9)]
     for row in data:
         grid[4 - int(row["delta_helpfulness"])][int(row["preference"]) + 3] = float(row["raw_percent"])
-    fig, ax = panel("单项评分差 × 成对偏好", "HelpSteer2-Preference  ·  全部 9,125 对")
+    fig, ax = panel("有用性分差与成对偏好", "HelpSteer2-Preference  ·  全部 9,125 对")
     ax.set_position([.19, .20, .52, .50])
     cmap = LinearSegmentedColormap.from_list("density", ["#EFF5F4", "#6EBCAD", "#086B66"])
     im = ax.imshow(grid, cmap=cmap, aspect="auto", interpolation="nearest")
@@ -93,7 +93,7 @@ def attribute_profile():
     data = {r["attribute"]: float(r["pearson"]) for r in
             rows("paper_reproduction/attributes.csv") if r["split"] == "all"}
     attrs = ["helpfulness","correctness","coherence","complexity","verbosity"]
-    fig, ax = panel("哪种属性最接近人的取舍？", "同一批回答  ·  Pearson 相关系数")
+    fig, ax = panel("属性分差与偏好强度", "同一批回答  ·  Pearson 相关系数")
     ax.set_position([.23, .13, .62, .56])
     ax.set_xlim(0,1.12)
     for i, key in enumerate(attrs):
@@ -146,7 +146,7 @@ def coverage():
 
 def stability():
     stats = rows("training_stability/summary.csv")
-    fig, ax = panel("重抽训练样本后的同域优势", "同域减跨域吻合率  ·  8 个训练种子")
+    fig, ax = panel("训练抽样与同域优势", "同域减跨域吻合率  ·  8 个训练种子")
     ax.set_position([.23,.19,.65,.45])
     for i,budget in enumerate([500,2000,8000]):
         for task, shift, col in [("helpful",-.14,TEAL),("harmless",.14,AMBER)]:
@@ -165,7 +165,7 @@ def stability():
 
 def ranking():
     data = rows("comparison/agreement.csv")
-    fig, ax = panel("五种办法的排序吻合率", "HH-RLHF  ·  两任务各 256 对")
+    fig, ax = panel("排序方法的偏好吻合率", "HH-RLHF  ·  两任务各 256 对")
     ax.set_position([.33,.155,.58,.50])
     methods = ["length","outside_tfidf","inside_tfidf","deberta","gpt2"]
     for i,method in enumerate(methods):

@@ -1,0 +1,47 @@
+{
+  "scorer": "OpenAssistant/reward-model-deberta-v3-base",
+  "revision": "7dab4156e63944834c3aae169c3fe83955672cff",
+  "baseline_sha256": "f069f2a1256bd045f66c67b33df026e133aa0beca1c2246faa5140a2fdb33af3",
+  "documents": 100,
+  "candidates": 800,
+  "conditions": [
+    "deberta",
+    "deberta_swap",
+    "deberta_blank"
+  ],
+  "forward_inputs": 2400,
+  "task": "Summarize the following news article.",
+  "task_tokens": 6,
+  "max_tokens": 512,
+  "format": "[CLS] task source [SEP] complete summary [SEP]",
+  "exchange": "Adjacent documents sorted by (source tokens, ID). Equal prefix length per target across original and swapped sources, reserving space for all eight complete summaries. Blank retains only the task.",
+  "assignment": "Round-robin by exchange pair",
+  "batch_size": 4,
+  "python": "3.10.20",
+  "torch": "2.11.0+cu126",
+  "cuda": "12.6",
+  "transformers": "4.41.2",
+  "dtype": "float32",
+  "tf32": false,
+  "concurrent_scoring_seconds": 18.983,
+  "workers": [
+    {
+      "shard": 0,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "documents": 50,
+      "candidates": 400,
+      "forward_inputs": 1200,
+      "seconds": 21.105,
+      "peak_allocated_mib": 1071.5
+    },
+    {
+      "shard": 1,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "documents": 50,
+      "candidates": 400,
+      "forward_inputs": 1200,
+      "seconds": 18.988,
+      "peak_allocated_mib": 1072.2
+    }
+  ]
+}

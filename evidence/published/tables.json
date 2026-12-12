@@ -1,7 +1,7 @@
 [
   {
     "key": "edited_summaries",
-    "title": "改写摘要的长度与被选比例",
+    "title": "摘要篇幅与获选率",
     "headers": [
       "相对原稿",
       "人选改稿",
@@ -42,7 +42,7 @@
   },
   {
     "key": "wang_rewardbench",
-    "title": "同一底座上六种奖励建模方案的 RewardBench 分数",
+    "title": "奖励模型的 RewardBench 得分",
     "headers": [
       "训练方案",
       "总分",
@@ -111,7 +111,7 @@
   },
   {
     "key": "human_protocols",
-    "title": "五项研究中人工评价的对象与计量单位",
+    "title": "人工评价对象与单位",
     "headers": [
       "研究",
       "固定什么，改变什么",

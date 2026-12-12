@@ -39,7 +39,7 @@
   },
   {
     "key": "matched_contrasts",
-    "title": "方法之间的同题一致率差值",
+    "title": "同题吻合率差值",
     "headers": [
       "左项减右项",
       "有用性（百分点）",
@@ -72,7 +72,7 @@
   },
   {
     "key": "context_ablation",
-    "title": "同一奖励模型的两种输入",
+    "title": "GPT-2 输入消融",
     "headers": [
       "任务",
       "完整对话",

@@ -25,9 +25,48 @@ def data_bytes(rows):
         writer.writerow({k:(f"{v:.8f}" if isinstance(v, (float, np.floating)) else v) for k,v in row.items()})
     return handle.getvalue().encode("utf8")
 
+def check_inputs(data, inference):
+    # The published token counts allow us to check that all eight candidates
+    # were scored with equal prefix lengths within a document.
+    prefixes = {}
+    rewards = defaultdict(set)
+    clipped = 0
+    for row in data:
+        doc = row["article_id"]
+        original, prefix, summary, kept, raters = (
+            int(row[k]) for k in ("article_tokens", "article_tokens_used", "summary_tokens",
+                                  "summary_tokens_used", "raters")
+        )
+        if (not 0 < prefix <= original or not 0 < kept <= summary or raters != 3
+                or prefix + kept > PROTOCOL["max_tokens"]):
+            raise ValueError(f"Inconsistent input lengths or expert count: {doc}")
+        if prefixes.setdefault(doc, (original, prefix)) != (original, prefix):
+            raise ValueError(f"Unequal within-document article lengths: {doc}")
+        for metric in PROTOCOL["expert_dimensions"]:
+            total = raters * float(row[metric])
+            if abs(total - round(total)) > 1e-10:
+                raise ValueError(f"Expert dimension incompatible with three ratings: {doc}")
+        clipped += kept < summary
+        rewards[doc].add(float(row["reward"]))
+    lengths = [prefix for _, prefix in prefixes.values()]
+    expected = {
+        "documents": len(prefixes), "fixed_candidates": len(data),
+        "clipped_candidate_summaries": clipped,
+        "excluded_source_suffix_documents": sum(n > p for n, p in prefixes.values()),
+        "article_prefix_tokens_min": min(lengths), "article_prefix_tokens_max": max(lengths),
+        "nonunique_reward_values": len(data) - sum(map(len, rewards.values())),
+        "duplicate_model_inputs_within_pool": 0,
+    }
+    for name, value in expected.items():
+        if inference[name] != value:
+            raise ValueError(f"Inconsistent inference metadata: {name}")
+
+
 def get_draws(data):
     grouped = defaultdict(list)
     for row in data:
+        if not row["article_id"].strip() or not row["system_id"].strip():
+            raise ValueError("Blank document or candidate ID")
         grouped[row["article_id"]].append(row)
     ids = sorted(grouped)
     if len(ids) != 100:
@@ -40,7 +79,7 @@ def get_draws(data):
         if len(group) != 8 or len({r["system_id"] for r in group}) != 8:
             raise ValueError("Each document must have eight different systems")
         vals = np.array([[float(r[m]) for m in METRICS] for r in group])
-        if not np.isfinite(vals).all() or not np.allclose(vals[:, 1], vals[:, 2:6].mean(axis=1),atol=1e-10):
+        if not np.isfinite(vals).all() or not np.allclose(vals[:, 1], vals[:, 2:6].mean(axis=1),rtol=0,atol=1e-10):
             raise ValueError("Invalid candidate scores")
         if np.any(vals[:,1:-1]<1) or np.any(vals[:,1:-1]>5) or np.any(vals[:,-1]<1):
             raise ValueError("Independent ratings outside 1–5")
@@ -67,7 +106,7 @@ def get_draws(data):
                 s, r = selected[d,b,j], random[d,b,j]
                 doc_rows.append(dict(article_id=doc_id, budget=n, subsets=len(subsets), metric=metric,
                                      reward_selected=s, random_selected=r, paired_gain=s-r))
-    if not np.allclose(random, random[:,:1,:], atol=1e-12) or not np.allclose(selected[:,0,:],random[:,0,:],atol=1e-12):
+    if not np.allclose(random, random[:,:1,:], rtol=0, atol=1e-12) or not np.allclose(selected[:,0,:],random[:,0,:],rtol=0,atol=1e-12):
         raise ValueError("N=1 identity or marginal random-control invariance failed")
     if np.any(np.diff(selected[:,:,0],axis=1) < -1e-10):
         raise ValueError("Expected maximum reward is not monotone")
@@ -108,6 +147,7 @@ def main():
     with (args.out/"candidates.csv").open(encoding="utf8",newline="") as f:
         data=list(csv.DictReader(f))
     outputs=build(data)
+    check_inputs(data, json.loads((args.out / "inference.json").read_text("utf8")))
     paths=["candidates.csv","inference.json",*outputs]
     if args.verify:
         receipt=json.loads((args.out/"reproduction.json").read_text("utf8"))

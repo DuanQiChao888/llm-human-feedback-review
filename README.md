@@ -1,14 +1,36 @@
 # 大语言模型的偏好学习与奖励评测
 
-这个项目研究大语言模型奖励分数与人的判断何时一致。HelpSteer2 用来比较属性评分与直接偏好，HH-RLHF 用来检验排序能否跨任务迁移，SummEval 用来观察增大选答预算后专家评价如何变化。资源包括 **24 篇研究的逐篇方法图**、15 个作者仓库的实现定位，以及逐题数值和复算代码。
+这个项目研究大语言模型奖励分数与人的判断何时一致。HelpSteer2 用来比较属性评分与直接偏好，HH-RLHF 用来检验排序能否跨任务迁移，SummEval 用来观察选答预算、评分器和新闻正文怎样影响获选摘要的质量。资源包括 **24 篇研究的逐篇方法图**、15 个作者仓库的实现定位，以及逐题数值和复算代码。
 
 [固定候选选答](experiments/selection_bias/README.md)　·　[同题排序](experiments/comparison/README.md)　·　[逐题结果](results/)　·　[24 篇图解](literature/README.md)　·　[复算入口](#复现)
 
-## 增大选答预算后，奖励与专家评分怎样变化？
+## 摘要选答与专家评价
 
-在 SummEval 的 100 篇新闻中，每篇从 16 个摘要系统的输出里固定 8 份不同摘要。在同一组 1、2、4、8 个候选里，分别让冻结的 HH-GPT-2 选分数最高的摘要，或均匀随机选一份。选完再查 SummEval 三位专家已经给出的连贯性、事实一致性、流畅性和相关性评分。候选越多，最高奖励按定义只会持平或上升，外部专家分则有可能朝相反的方向变化。
+同一篇新闻有八份不同的系统摘要。**把候选从一份增加到八份，读者会得到更好的摘要吗？** 我们在 SummEval 的 100 篇新闻上让两套奖励模型分别选答，再查三位专家已经给出的评分。随机选一份的期望是 **4.123 分**，量表范围为 1–5 分。
 
-当 **N = 8**，奖励择优比同池随机高 **0.533 个代理分单位**，所选摘要的专家均分却从 **4.123 降至 3.940**（1–5 分）。配对差为 **−0.183 分**，按文章重抽的 95% 区间为 **[−0.336, −0.029]**。事实一致性的差值最大，为 −0.571 分。逐篇看，51 篇平均升了 0.424 分，48 篇平均降了 0.831 分，另 1 篇持平。本比较测量对话奖励模型重排既有新闻摘要的表现。
+<p align="center">
+  <a href="results/selection_bias/scorer_controls.png"><img src="results/selection_bias/scorer_controls.png" width="620" alt="两套奖励模型的专家分差与正文对照"></a>
+</p>
+
+| 八选一 | 专家均分 | 相对随机的差值与 95% 区间 | 与 DeBERTa（对应新闻）选中同份摘要 |
+|:--|--:|--:|--:|
+| HH-GPT-2 | 3.940 | −0.183 [−0.336, −0.029] | 17 / 100 |
+| DeBERTa · 对应新闻 | 4.413 | +0.291 [+0.210, +0.368] | 100 / 100 |
+| DeBERTa · 等长错配新闻 | 4.355 | +0.232 [+0.142, +0.320] | 28 / 100 |
+| DeBERTa · 无正文 | 4.398 | +0.275 [+0.180, +0.365] | 34 / 100 |
+
+把另一篇新闻的等长开头换回本篇，DeBERTa 在 **72 篇**上改变首选。按专家综合分，40 篇变好，30 篇变差，30 篇持平。平均提高 0.058 分，配对 95% 区间为 [−0.038, +0.159]。**改选率衡量选择对输入的敏感程度，专家分差衡量改选给读者带来的收益。**
+
+[实验设计](experiments/selection_bias/README.md) · [逐候选评分](results/selection_bias/scorer_transfer/scores.csv) · [配对差](results/selection_bias/scorer_transfer/paired.csv) · [首选重合率](results/selection_bias/scorer_transfer/agreement.csv) · [双卡运行记录](results/selection_bias/scorer_transfer/run.json)
+
+### 候选来源与选答偏差
+
+M20 的摘要出现在 47 篇新闻的候选池中。八选一时，GPT-2 有 28 次选中它，DeBERTa 只有 1 次。为比较移除某一系统前后的结果，我们把两边都固定在七选一，并为每个候选池重算随机基准。移除 M20 后，GPT-2 的专家分差从 **−0.154** 变为 **−0.004**。这一变化在 16 个系统中最大。[逐系统结果](results/selection_bias/system_sensitivity.csv) · [全部区间](results/selection_bias/system_influence.png)
+
+<details>
+<summary>GPT-2 的代理奖励、专家分与逐篇变化</summary>
+
+八选一比同池随机高 0.533 个奖励单位。专家综合分却低 0.183 分，事实一致性低 0.571 分。逐篇看，51 篇平均高 0.424 分，48 篇平均低 0.831 分，另 1 篇持平。
 
 <p>
   <a href="results/selection_bias/selection_curve.png"><img src="figures/overview/selection-proxy.png" alt="四种预算下奖励择优相对随机选择的代理分增量，点击查看两种策略各自的分数" width="352"></a>
@@ -16,6 +38,8 @@
 </p>
 
 [两种策略的得分曲线](results/selection_bias/selection_curve.png) · [四项专家分的变化](results/selection_bias/expert_dimensions.png) · [逐篇分差图](results/selection_bias/document_gains.png) · [逐篇数据](results/selection_bias/per_document.csv) · [预算间差值](results/selection_bias/budgets_intervals.csv) · [复算](experiments/selection_bias/README.md)
+
+</details>
 
 ## 评分与偏好
 
@@ -74,13 +98,22 @@
 
 [![复算状态](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml/badge.svg?branch=main)](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml)
 
-在仓库根目录运行下面一行。仅需 Python 标准库，就能离线核对各实验收据登记的逐题得分、汇总表和运行记录的 SHA-256。
+在仓库根目录运行下面一行。仅需 Python 标准库，就能离线核对各实验清单登记的逐题得分、汇总表和运行记录的 SHA-256。
 
 ```bash
 python experiments/verify_results.py --all
 ```
 
-要从逐题记录重新计算数值和区间，可用 NumPy 在 CPU 上运行 [选答预算核验](experiments/selection_bias/README.md) 或 [任务迁移核验](experiments/training_stability/README.md)。要从原始标注重建 HelpSteer2-Preference 热图，使用 Python 3.10 或以上，首次运行下载作者同一版本的三份文件。
+安装 NumPy 后，以下命令会按新闻重建候选子集、配对差、正文对照与逐系统剔除结果。
+
+```bash
+python experiments/selection_bias/scorer_transfer.py --verify
+python experiments/selection_bias/system_sensitivity.py --verify
+```
+
+[在 GPU 上重新打分](experiments/selection_bias/README.md#双卡评分) · [重做训练抽样](experiments/training_stability/README.md) · [完整核验流程](.github/workflows/verify-results.yml)
+
+要从原始标注重建 HelpSteer2-Preference 热图，使用 Python 3.10 或以上，首次运行下载作者同一版本的三份文件。
 
 ```bash
 python experiments/paper_reproduction/run.py

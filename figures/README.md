@@ -2,7 +2,7 @@
 
 | 图 | 数据来源与统计单位 | 原始材料 |
 |---|---|---|
-| [示范和偏好比较进入训练的位置](rlhf.svg) | 依据 Ouyang 等的 InstructGPT 图 2 重绘 | [绘图脚本](draw_methods.py) · [作者原文](https://arxiv.org/abs/2203.02155) |
+| [InstructGPT 训练流程](rlhf.svg) | 依据 Ouyang 等的 InstructGPT 图 2 重绘 | [绘图脚本](draw_methods.py) · [作者原文](https://arxiv.org/abs/2203.02155) |
 | [分差与成对选择概率](pair.svg) | Bradley–Terry 模型在分差 −2、0、2 时的理论选择概率 | [绘图脚本](draw_methods.py) |
 | [PRISM 的组内评分极差](prism.svg) | Kirk 等附录 S.5 图 29。不同参与者 40 组，同一参与者 44 组 | [绘图脚本](draw_methods.py) · [逐篇图解](../literature/README.md#paper-15) |
 | [评分与直接偏好](../results/paper_reproduction/joined_heatmap.png) | HelpSteer2 的单回答评分与成对偏好。每格分母为全部 9,125 对 | [逐格计数](../results/paper_reproduction/heatmap.csv) · [逐题复算](../experiments/paper_reproduction/README.md) |
@@ -12,6 +12,8 @@
 | [跨训练域比较](../results/comparison/domain_transfer.png) | 同样的测试回答对，按两个任务分别训练词项排序器 | [训练预算、分母及吻合率](../results/comparison/budget_transfer.csv) · [协议](../experiments/comparison/README.md) |
 | [训练样本重抽](../results/training_stability/domain_stability.png) | 8 种训练种子、3 种规模、2 个任务。分别计算训练极差和测试前文配对区间 | [按种子明细](../results/training_stability/by_seed.csv) · [重抽汇总](../results/training_stability/summary.csv) |
 | [选答预算与评价](../results/selection_bias/selection_curve.png) · [四项专家分](../results/selection_bias/expert_dimensions.png) · [逐篇专家分差](../results/selection_bias/document_gains.png) | SummEval 的 100 篇新闻，每篇固定 8 个不同摘要。误差区间按新闻重抽 | [各预算数值](../results/selection_bias/summary.csv) · [选答与评分](../experiments/selection_bias/README.md) |
+| [评分器与正文对照](../results/selection_bias/scorer_controls.png) | 100 篇新闻，50 组等长互换，另设无正文条件 | [配对差](../results/selection_bias/scorer_transfer/paired.csv) · [绘图代码](../experiments/selection_bias/plot_controls.py) |
+| [候选系统敏感性](../results/selection_bias/system_influence.png) | 七选一时两种评分器分别剔除 16 个系统，按新闻重抽 | [逐系统结果](../results/selection_bias/system_sensitivity.csv) · [复算方法](../experiments/selection_bias/README.md#逐系统剔除) |
 
 [文献图版](papers/README.md) 区分作者原图和中文重绘，逐项登记署名、出处及许可。[文献图谱](../literature/README.md) 展示全部 24 篇研究的方法图。
 

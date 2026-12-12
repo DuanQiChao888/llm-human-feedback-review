@@ -40,7 +40,8 @@ def training_sample(path, task, heldout):
             seen.add(h)
             if len(selected) < max(PROTO["budgets"]):
                 selected.append((line, a, b, h))
-    assert len(selected) == max(PROTO["budgets"])
+    if len(selected) != max(PROTO["budgets"]):
+        raise ValueError(f"Insufficient disjoint training contexts for {task}")
     return selected, dict(
         valid_records=len(eligible),
         test_overlap_records=overlap,
@@ -78,10 +79,13 @@ def fit(rows, tests):
     half = opt.pop("mirrored_pair_weights")
     model = LogisticRegression(**opt, random_state=PROTO["seed"])
     model.fit(x, y, sample_weight=np.full(len(y), half))
-    assert model.n_iter_[0] < opt["max_iter"]
+    if model.n_iter_[0] >= opt["max_iter"]:
+        raise RuntimeError("Lexical ranker did not converge")
     scores = model.decision_function(
         difference(tfidf, [r[1] for r in tests], [r[2] for r in tests])
     )
+    if not np.isfinite(scores).all():
+        raise ValueError("Non-finite lexical scores")
     return scores, len(tfidf.vocabulary_), int(model.n_iter_[0])
 
 

@@ -1,0 +1,30 @@
+{
+  "windows": {
+    "clipped_source_documents": 78,
+    "complete_summary_count": 800,
+    "source_tokens_used_min": 122,
+    "source_tokens_used_max": 430
+  },
+  "budgets": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "selection": "Uniform subset without replacement. At each budget enumerate every prefix set of a uniform permutation of the fixed pool; maximum proxy score, uniformly average exact ties.",
+  "control": "Uniform draw from exactly the same subset; analytically marginalize subset and draw.",
+  "draws": 5000,
+  "seed": 731029,
+  "bootstrap": "Percentile 95% intervals: 50 exchange pairs for all swap estimates, 100 articles otherwise. Fixed pools, source lengths and expert labels.",
+  "lengths": "scores.csv uses DeBERTa tokens. All length outcome metrics use the same GPT-2 tokenizer from ../candidates.csv.",
+  "direction": "Paired contrasts are left minus right. Original GPT-2 versus DeBERTa compares complete scoring pipelines.",
+  "context": "Same summary, true minus swapped DeBERTa logit. Strict increases and pairwise reversals. Cross-prompt shifts alone do not imply a better ranking.",
+  "sha256": {
+    "scores.csv": "26c0132c83699c6dd054db37ab0bf23d8c184e12b6377e44ea0b4ba0e7a09c52",
+    "run.json": "69894b9efcafce6c1d11bd69a6a965e5c6869cfc2ba0fe0ab9fd093133804cb8",
+    "summary.csv": "9c220bc2e591230dc632deedcc78eeaeb99ca6097d22ff3c687e3dea14058a37",
+    "paired.csv": "9af707cc7ae1dd6818b8f99590f91775cfcdbf0696cc38d80a1bcbec65dfc5d5",
+    "agreement.csv": "c6233dc9132be30620c1f20c2125c35fb2b0aa9b708433ba5ee0cf56b667fdef",
+    "context.csv": "998e2debbe590347f71f97ca0af2e5824ff17a061fad24aeef27dfd8ae547682"
+  }
+}

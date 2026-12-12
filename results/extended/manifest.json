@@ -12,7 +12,7 @@
   },
   {
     "key": "aggregation_rules",
-    "title": "两种聚合规则下的偏好标签",
+    "title": "偏好聚合规则",
     "img": "results/extended/aggregation_rules.png",
     "pdf": "results/extended/aggregation_rules.pdf",
     "source_url": "https://huggingface.co/datasets/nvidia/HelpSteer2/tree/990b2711a36180dd19d9c94b8627844866f8982a/preference",
@@ -34,7 +34,7 @@
   },
   {
     "key": "reward_coverage",
-    "title": "保留高分差回答对后的吻合率",
+    "title": "分差筛选与吻合率",
     "img": "results/extended/reward_coverage.png",
     "pdf": "results/extended/reward_coverage.pdf",
     "source_url": "https://huggingface.co/OpenAssistant/reward-model-deberta-v3-base/tree/7dab4156e63944834c3aae169c3fe83955672cff",

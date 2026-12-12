@@ -52,8 +52,7 @@ def draw_document_gains(out, zh):
                     else f"{count} {english}\nGroup mean {gain}")
             ax.text(x, y, text, transform=ax.transAxes, ha=align, va="top",
                     color=color, fontsize=8.4, linespacing=1.35)
-    title = (f"八选一相对随机    全体均差 {signed(mean(gains))} 分" if zh else
-             f"Best of eight vs. random    Mean difference {signed(mean(gains))}")
+    title = "八选一的逐篇专家分差" if zh else "Article-level expert score differences (N = 8)"
     ax.set_title(title, loc="left", fontsize=10, pad=10)
     if n_ties:
         ax.text(.99, .04, f"{n_ties} 篇持平" if zh else f"{n_ties} tied",

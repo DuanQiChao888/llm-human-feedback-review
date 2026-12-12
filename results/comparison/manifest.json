@@ -1,7 +1,7 @@
 [
   {
     "key": "matched_agreement",
-    "title": "五种排序方法与人工选择的一致率",
+    "title": "排序方法的偏好吻合率",
     "img": "results/comparison/matched_agreement.png",
     "pdf": "results/comparison/matched_agreement.pdf",
     "source_url": "https://huggingface.co/datasets/Anthropic/hh-rlhf/tree/09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
