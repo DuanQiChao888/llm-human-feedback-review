@@ -20,6 +20,37 @@
 
 [各预算均值](../../results/selection_bias/scorer_transfer/summary.csv) · [同篇配对差](../../results/selection_bias/scorer_transfer/paired.csv) · [首选重合率](../../results/selection_bias/scorer_transfer/agreement.csv) · [分数与排序](../../results/selection_bias/scorer_transfer/context.csv) · [逐候选与错配编号](../../results/selection_bias/scorer_transfer/scores.csv)
 
+## 评审群体与选答分差
+
+固定新闻、候选子集和两种评分器的首选，分别查三位专家和五位众包评审对这些摘要的评分。每位评审按连贯性、事实一致性、流畅性和相关性给 1–5 分，四项等权。对每篇新闻，先在两组评审内部计算 DeBERTa 所选摘要减 HH-GPT-2 所选摘要的得分，再对两组的分差做配对比较。
+
+<p align="center"><a href="../../results/selection_bias/panel_comparison.pdf"><img src="../../results/selection_bias/panel_comparison.png" width="635" alt="两种人工评分下的选答分差和逐篇方向，右图排除选中同一份摘要的 17 篇新闻"></a></p>
+
+| 候选数 | 专家分差 | 众包分差 | 专家减众包 | 逐项 95% 区间 |
+|---:|---:|---:|---:|---:|
+| 1 | 0 | 0 | 0 | [0, 0] |
+| 2 | +0.229 | +0.006 | +0.223 | [+0.160, +0.289] |
+| 4 | +0.360 | +0.022 | +0.338 | [+0.207, +0.464] |
+| 8 | +0.473 | +0.039 | +0.435 | [+0.206, +0.657] |
+
+表内分差用未舍入值计算，始终保留 100 篇新闻。八选一时，两种评分器有 17 篇选中同一份摘要。另 83 篇中，专家和众包评分的高低顺序相同 34 篇，相反 39 篇，至少一组同分 10 篇。图中圆点、菱形、方块分别表示这三类，面积随同一坐标的篇数变化。图右上和左下的 23、11 篇对应顺序相同，右下和左上的 29、10 篇对应相反。判定依据是各组均分，原数据没有这两份摘要的直接对决票。
+
+区间按新闻重抽，评审记录固定。这个差值衡量两组现有评分对选答效果的估计相差多少。评审经验、尺度使用习惯和样本构成均可能影响差值。[逐篇选择与方向](../../results/selection_bias/scorer_transfer/panel_directions.csv) · [评审分差与区间](../../results/selection_bias/scorer_transfer/panel_contrasts.csv) · [计数示例](../../results/README.md#复核八选一的排序分歧)
+
+## 正文互换与候选数
+
+<p align="center"><a href="../../results/selection_bias/context_budget.pdf"><img src="../../results/selection_bias/context_budget.png" width="590" alt="四档候选数下换回对应新闻产生的改选率和专家分差"></a></p>
+
+对同一篇新闻的同一组候选，计算换回对应新闻时首选是否改变，以及新旧首选的专家分差。先对每篇新闻的全部等大子集取均值，得到每一档预算的改选率和专家分差。再逐篇用较大预算的结果减较小预算的结果。这样可以直接估计两档间的变化，并保留二者在同一篇上的相关性。
+
+| 预算变化 | 改选率变化（百分点） | 专家分差变化（分） |
+|:--|--:|--:|
+| 1 → 2 | +33.79 [+31.43, +36.36] | +0.022 [−0.004, +0.048] |
+| 2 → 4 | +24.70 [+21.34, +28.04] | +0.034 [+0.001, +0.069] |
+| 4 → 8 | +13.51 [+7.14, +19.94] | +0.003 [−0.066, +0.074] |
+
+四选一时，改选率为 58.49%，专家分差为 +0.056。八选一时分别为 72.00% 和 +0.058。两档之差按 50 组互换新闻成对重抽 5,000 次。表内为探索性比较的逐项 95% 区间。图中误差线则是各预算估计值的区间。[逐篇估计](../../results/selection_bias/scorer_transfer/context_by_article.csv) · [六种预算组合](../../results/selection_bias/scorer_transfer/context_budget.csv) · [估计代码](transfer_metrics.py)
+
 ## 逐系统剔除
 
 <p align="center"><a href="../../results/selection_bias/system_influence.png"><img src="../../results/selection_bias/system_influence.png" width="535" alt="两个评分器的逐系统剔除结果"></a></p>
@@ -72,6 +103,7 @@ python experiments/selection_bias/scorer_transfer.py --verify
 python experiments/selection_bias/system_sensitivity.py --verify
 python experiments/selection_bias/plot.py
 python experiments/selection_bias/plot_controls.py
+python experiments/selection_bias/plot_panels.py
 ```
 
 ## 双卡评分

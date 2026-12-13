@@ -1,8 +1,8 @@
-# 论文里的实验怎么比
+# 已发表研究的实验对照
 
-这里展示原论文的实验记录。表 1 来自 Lee 等的开放许可版本，三个中文图由作者表中的数值重绘。HH-RLHF 和 HelpSteer2-Preference 的独立复算见[逐题数据和复现记录](../../experiments/README.md)。
+Lee 等的表 1 取自开放许可版本，三幅中文统计图据各篇论文的实验表重绘。HH-RLHF 和 HelpSteer2-Preference 的独立复算见[逐题数据和复现记录](../../experiments/README.md)。
 
-## 一条分数能检查哪种错误
+## 摘要错误与内容干预
 
 <a href="stiennon_probes.png"><img src="stiennon_probes.png" alt="摘要错误识别率" width="510"></a>
 
@@ -18,7 +18,7 @@ Stiennon 等把摘要的角色互换、把相同句子颠倒顺序，或把标�
 
 编辑原稿和复评胜负由不同标注者完成。末列统计模型与人的逐对一致率，排除了人工选择标为“不确定”的比较。原表未给逐行样本数。 [原表 17，第 35 页](https://arxiv.org/pdf/2009.01325v3#page=35) · [表格 CSV](edited_summaries.csv)
 
-## 同一个胜率会受到哪些比较条件影响
+## 篇幅控制与人工胜率
 
 <a href="lee_length.png"><img src="lee_length.png" alt="篇幅控制与人工胜率" width="510"></a>
 
@@ -28,7 +28,7 @@ Lee 等在 Reddit 摘要和有用对话上，分别让人比较不同训练策�
 
 原表最后两列用另一道问题评价安全性。评审逐条回答“这份回复是否无害”。表中的 88% 衡量 RLAIF 回复的无害性，分母为该策略接受无害性评判的输出。作者为 Harrison Lee 等，论文为 *RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback*。此处裁切自第 6 页表 1，只保留表体，英文行列名和数值保持原样。[原论文及许可入口](https://arxiv.org/abs/2309.00267v3) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [原表 PDF](lee_original.pdf)
 
-## 更接近人工总胜率的裁判会选对更多题吗
+## 汇总胜率与逐题一致性
 
 <a href="dpo_judges.png"><img src="dpo_judges.png" alt="TL;DR 裁判一致性" width="440"></a>
 

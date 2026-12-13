@@ -109,6 +109,65 @@ def context_checks(reward, exchanges):
     return result
 
 
+def context_budget(data, switches, expert_gap, exchanges):
+    """Contrasts of the same exchange intervention across candidate budgets.
+
+    Within an article, integrate over all subsets of each size before differencing.
+    The same 50 exchange pairs are drawn at each budget. Treating the four budget
+    estimates as independent would discard both sources of pairing.
+    """
+    ids = sorted({row["article_id"] for row in data})
+    values = {"switch_rate": np.column_stack(switches), "expert_gap": expert_gap}
+    detail, changes = [], []
+    for row, doc in enumerate(ids):
+        for i, budget in enumerate(BUDGETS):
+            detail.append(dict(article_id=doc, budget=budget,
+                               **{key: v[row, i] for key, v in values.items()}))
+    for a, b in itertools.combinations(range(len(BUDGETS)), 2):
+        for metric, series in values.items():
+            delta, lo, hi = estimate(series[:, b] - series[:, a], exchanges)
+            changes.append(dict(budget_from=BUDGETS[a], budget_to=BUDGETS[b],
+                                metric=metric, documents=len(ids), bootstrap_units=len(ids)//2,
+                                before=series[:, a].mean(), after=series[:, b].mean(),
+                                delta=delta, low=lo, high=hi))
+    return {"context_by_article.csv": data_bytes(detail),
+            "context_budget.csv": data_bytes(changes)}
+
+
+def panel_directions(data, reward):
+    """Compare panel rankings of two selected texts, apart from identical picks.
+
+    At N=8 every maximum is unique in the released data. Unlike the subset
+    expectations, an article-level record with two named systems requires this.
+    """
+    out = []
+    groups = [data[i:i+8] for i in range(0, len(data), 8)]
+    for left, right in CONTRASTS:
+        for i, group in enumerate(groups):
+            winners = []
+            for condition in (left, right):
+                logits = reward[condition][i]
+                best = np.flatnonzero(logits == logits.max())
+                if len(best) != 1:
+                    raise ValueError("The N=8 direction table requires unique maxima")
+                winners.append(group[best.item()])
+            a, b = winners
+            expert, crowd = (float(a[field]) - float(b[field])
+                             for field in ("expert_mean", "crowd_mean"))
+            if a["system_id"] == b["system_id"]:
+                direction = "same_summary"
+            elif abs(expert) < 1e-10 or abs(crowd) < 1e-10:
+                direction = "rating_tie"
+            elif expert * crowd > 0:
+                direction = "agree"
+            else:
+                direction = "oppose"
+            out.append(dict(article_id=a["article_id"], left=left, right=right,
+                            left_system=a["system_id"], right_system=b["system_id"],
+                            expert_gap=expert, crowd_gap=crowd, direction=direction))
+    return data_bytes(out)
+
+
 def tables(data, scores, pairs):
     n = 2 * len(pairs)
     articles = resampling_weights(n)
@@ -117,7 +176,7 @@ def tables(data, scores, pairs):
     weights = resampling_weights(len(pairs))
     for j in (0, 1):
         exchanges[:, pairs[:, j]] = weights / 2
-    summary, paired, agreement = [], [], []
+    summary, paired, agreement, panel_gaps = [], [], [], []
     selected, reward = {}, {}
     for name in ("gpt2", *CONDITIONS):
         rows = data if name == "gpt2" else [dict(r, reward=scores[index(r)][name]) for r in data]
@@ -137,14 +196,28 @@ def tables(data, scores, pairs):
                                     random_selected=rm, random_low=rl, random_high=rh,
                                     paired_gain=delta, gain_low=low, gain_high=high,
                                     **counts(s-r), bootstrap_units=50 if w is exchanges else n))
+    switches = []
     for left, right in CONTRASTS:
         w = exchanges if right == "deberta_swap" else articles
         for i, budget in enumerate(BUDGETS):
             base = dict(left=left, right=right, budget=budget, documents=n,
                         bootstrap_units=50 if w is exchanges else n)
             same = choice_overlap(reward[left], reward[right], budget)
+            if right == "deberta_swap":
+                switches.append(1.0 - same)
             mean, lo, hi = estimate(same, w)
             agreement.append(dict(**base, same_choice_rate=mean, low=lo, high=hi))
+            # Compare the *same* selected texts under both panels. Subtract
+            # within-document score differences before drawing the interval.
+            panel = {}
+            for label in ("expert_mean", "crowd_mean"):
+                k = METRICS.index(label)
+                panel[label] = selected[left][:, i, k] - selected[right][:, i, k]
+            expert_gap, crowd_gap = panel["expert_mean"], panel["crowd_mean"]
+            delta, lo, hi = estimate(expert_gap - crowd_gap, w)
+            panel_gaps.append(dict(**base, expert_gap=expert_gap.mean(),
+                                   crowd_gap=crowd_gap.mean(), difference=delta,
+                                   low=lo, high=hi))
             # Independent ratings and the common GPT-2 token ruler are comparable.
             # Do not subtract raw reward logits from different models.
             for j, metric in enumerate(METRICS):
@@ -153,7 +226,12 @@ def tables(data, scores, pairs):
                 gap = selected[left][:, i, j] - selected[right][:, i, j]
                 delta, lo, hi = estimate(gap, w)
                 paired.append(dict(**base, metric=metric, delta=delta, low=lo, high=hi, **counts(gap)))
-    return {"summary.csv": data_bytes(summary), "paired.csv": data_bytes(paired),
+    expert = METRICS.index("expert_mean")
+    gap = selected["deberta"][:, :, expert] - selected["deberta_swap"][:, :, expert]
+    return {**context_budget(data, switches, gap, exchanges),
+            "panel_contrasts.csv": data_bytes(panel_gaps),
+            "panel_directions.csv": panel_directions(data, reward),
+            "summary.csv": data_bytes(summary), "paired.csv": data_bytes(paired),
             "agreement.csv": data_bytes(agreement),
             "context.csv": data_bytes(context_checks(reward, exchanges))}
 
@@ -170,7 +248,8 @@ def verify_table(expected, actual):
         for key, value in row.items():
             if value == recomputed[key]:
                 continue
-            if key in ("left", "right", "selector", "metric") or not math.isclose(
+            if key in ("left", "right", "selector", "metric", "article_id",
+                           "left_system", "right_system", "direction") or not math.isclose(
                     float(value), float(recomputed[key]), rel_tol=0, abs_tol=1.1e-8):
                 raise ValueError(f"Recomputation differs in {key}: {value} vs {recomputed[key]}")
 
@@ -194,7 +273,7 @@ def report(directory, original, verify, provenance):
                 raise ValueError("Digest mismatch in " + name)
             if name in outputs:
                 verify_table(actual, outputs[name])
-        print("Verified 800 candidates, 50 exchanges, 2,400 scores, four budgets and all contrasts.")
+        print("Verified 800 candidates, 50 exchanges, 2,400 scores, budget contrasts and panel rankings.")
     else:
         for name, payload in outputs.items():
             (directory / name).write_bytes(payload)
@@ -204,6 +283,9 @@ def report(directory, original, verify, provenance):
                        lengths="scores.csv uses DeBERTa tokens. All length outcome metrics use the same GPT-2 tokenizer from ../candidates.csv.",
                        direction="Paired contrasts are left minus right. Original GPT-2 versus DeBERTa compares complete scoring pipelines.",
                        context="Same summary, true minus swapped DeBERTa logit. Strict increases and pairwise reversals. Cross-prompt shifts alone do not imply a better ranking.",
+                       panel_directions="N=8 only. Separate identical picks, ties in either rating mean, concordant and discordant signs. Ratings are not direct preference votes.",
+                       panel_contrasts="Expert minus crowd left-right difference on identical selections. Fixed ratings. Pointwise intervals over articles or exchange pairs.",
+                       context_budget="Exploratory paired budget contrasts, larger minus smaller. Switch rate is one minus same-choice probability. Expert gap is matched minus swapped. Pointwise intervals.",
                        sha256={name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
                                for name in ["scores.csv", "run.json", *outputs]})
         path.write_bytes((json.dumps(receipt, indent=2) + "\n").encode("utf8"))

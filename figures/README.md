@@ -13,6 +13,8 @@
 | [训练样本重抽](../results/training_stability/domain_stability.png) | 8 种训练种子、3 种规模、2 个任务。分别计算训练极差和测试前文配对区间 | [按种子明细](../results/training_stability/by_seed.csv) · [重抽汇总](../results/training_stability/summary.csv) |
 | [选答预算与评价](../results/selection_bias/selection_curve.png) · [四项专家分](../results/selection_bias/expert_dimensions.png) · [逐篇专家分差](../results/selection_bias/document_gains.png) | SummEval 的 100 篇新闻，每篇固定 8 个不同摘要。误差区间按新闻重抽 | [各预算数值](../results/selection_bias/summary.csv) · [选答与评分](../experiments/selection_bias/README.md) |
 | [评分器与正文对照](../results/selection_bias/scorer_controls.png) | 100 篇新闻，50 组等长互换，另设无正文条件 | [配对差](../results/selection_bias/scorer_transfer/paired.csv) · [绘图代码](../experiments/selection_bias/plot_controls.py) |
+| [专家与众包评价](../results/selection_bias/panel_comparison.pdf) | 左图为全部 100 篇新闻，右图为八选一时首选不同的 83 篇。散点面积表示同一坐标的篇数 | [逐篇记录](../results/selection_bias/scorer_transfer/panel_directions.csv) · [评审分差](../results/selection_bias/scorer_transfer/panel_contrasts.csv) · [绘图](../experiments/selection_bias/plot_panels.py) |
+| [正文互换与候选数](../results/selection_bias/context_budget.pdf) | 50 组新闻配对，图中区间对应各档候选数。预算间差值按同一批新闻成对估计 | [逐篇估计](../results/selection_bias/scorer_transfer/context_by_article.csv) · [预算间差值](../results/selection_bias/scorer_transfer/context_budget.csv) · [绘图](../experiments/selection_bias/plot_panels.py) |
 | [候选系统敏感性](../results/selection_bias/system_influence.png) | 七选一时两种评分器分别剔除 16 个系统，按新闻重抽 | [逐系统结果](../results/selection_bias/system_sensitivity.csv) · [复算方法](../experiments/selection_bias/README.md#逐系统剔除) |
 
 [文献图版](papers/README.md) 区分作者原图和中文重绘，逐项登记署名、出处及许可。[文献图谱](../literature/README.md) 展示全部 24 篇研究的方法图。

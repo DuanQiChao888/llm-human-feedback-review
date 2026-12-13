@@ -1,130 +1,164 @@
 # 大语言模型的偏好学习与奖励评测
 
-这个项目研究大语言模型奖励分数与人的判断何时一致。HelpSteer2 用来比较属性评分与直接偏好，HH-RLHF 用来检验排序能否跨任务迁移，SummEval 用来观察选答预算、评分器和新闻正文怎样影响获选摘要的质量。资源包括 **24 篇研究的逐篇方法图**、15 个作者仓库的实现定位，以及逐题数值和复算代码。
+[![复算状态](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml/badge.svg?branch=main)](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml)　[论文图解](literature/README.md)　·　[作者实现](methods/README.md)　·　[逐题数据](results/README.md)　·　[复现指南](#复现指南)　·　[图表索引](figures/README.md)
 
-[固定候选选答](experiments/selection_bias/README.md)　·　[同题排序](experiments/comparison/README.md)　·　[逐题结果](results/)　·　[24 篇图解](literature/README.md)　·　[复算入口](#复现)
+人类评分如何转化为偏好标签，奖励模型又能在多大程度上保留原有的排序？这里汇集 [24 篇论文的方法图](literature/README.md)和 [15 个作者仓库的实现](methods/README.md)，并在三套公开数据上比较标注方式、训练任务与选答结果。
 
-## 摘要选答与专家评价
+| 数据集 | 比较对象 | 材料 |
+|:--|:--|:--|
+| [SummEval](#摘要选答与人工评价) | 100 篇新闻，每篇 8 份摘要 | [选答](experiments/selection_bias/README.md) · [评分](results/selection_bias/scorer_transfer/panel_directions.csv) |
+| [HelpSteer2](#属性评分与直接偏好) | 9,125 对回答的属性分和直接偏好 | [复算](experiments/paper_reproduction/README.md) · [选票](results/helpsteer2_val_annotations.csv) |
+| [HH-RLHF](#跨任务排序) | 512 对测试回答，另留出 4,126 个对话 | [排序](experiments/comparison/README.md) · [迁移](experiments/training_stability/README.md) |
 
-同一篇新闻有八份不同的系统摘要。**把候选从一份增加到八份，读者会得到更好的摘要吗？** 我们在 SummEval 的 100 篇新闻上让两套奖励模型分别选答，再查三位专家已经给出的评分。随机选一份的期望是 **4.123 分**，量表范围为 1–5 分。
+## 摘要选答与人工评价
+
+每篇新闻给定八份摘要，分别让 DeBERTa 和 HH-GPT-2 选出奖励最高的一份。按三位专家的评分，DeBERTa 选中的摘要平均高 **0.473 分**。换成五位众包评审对同一批摘要的评分，差距缩小到 **0.039 分**。两组都按连贯性、事实一致性、流畅性和相关性打分，四项等权，范围为 1–5 分。
 
 <p align="center">
-  <a href="results/selection_bias/scorer_controls.png"><img src="results/selection_bias/scorer_controls.png" width="620" alt="两套奖励模型的专家分差与正文对照"></a>
+  <a href="results/selection_bias/panel_comparison.pdf"><img src="results/selection_bias/panel_comparison.png" width="660" alt="DeBERTa 减 HH-GPT-2 的人工评分差。八选一时，两套模型在 83 篇新闻中选中了不同摘要，其中 39 篇的专家与众包评分方向相反。"></a>
 </p>
 
-| 八选一 | 专家均分 | 相对随机的差值与 95% 区间 | 与 DeBERTa（对应新闻）选中同份摘要 |
+左图的分差均为 DeBERTa 减 HH-GPT-2，竖线表示逐项 95% 区间。右图只画八选一时首选不同的 **83 篇**。右下角的 29 篇，专家给 DeBERTa 所选摘要更高分，众包评审给 GPT-2 所选摘要更高分。左上角 10 篇恰好相反。另有 34 篇两组排序相同，10 篇至少一组同分。重合的点按篇数放大。
+
+在全部 100 篇新闻上，先逐篇计算两种选法的分差，再用专家分差减众包分差，平均为 **+0.435 分**，配对 95% 区间为 **[+0.206, +0.657]**。区间按新闻重抽，评审记录固定。两套评分器的训练数据、分词和输入格式也有差别。
+
+[评分差与区间](results/selection_bias/scorer_transfer/panel_contrasts.csv) · [逐篇选择](results/selection_bias/scorer_transfer/panel_directions.csv) · [原始分项](results/selection_bias/candidates.csv) · [计算方法](experiments/selection_bias/README.md#评审群体与选答分差)
+
+### 候选数与奖励
+
+从每篇的八份摘要中随机选一份，100 篇的专家均分期望为 4.123。将可选摘要数依次设为 1、2、4、8，枚举每篇所有等大的子集。在每个子集内，比较按奖励选出的摘要与随机选择的期望得分。
+
+| 八选一 | 专家均分 | 相对随机的分差 | 配对 95% 区间 |
 |:--|--:|--:|--:|
-| HH-GPT-2 | 3.940 | −0.183 [−0.336, −0.029] | 17 / 100 |
-| DeBERTa · 对应新闻 | 4.413 | +0.291 [+0.210, +0.368] | 100 / 100 |
-| DeBERTa · 等长错配新闻 | 4.355 | +0.232 [+0.142, +0.320] | 28 / 100 |
-| DeBERTa · 无正文 | 4.398 | +0.275 [+0.180, +0.365] | 34 / 100 |
+| HH-GPT-2 | 3.940 | −0.183 | [−0.336, −0.029] |
+| DeBERTa，原新闻 | 4.413 | +0.291 | [+0.210, +0.368] |
+| DeBERTa，等长错配新闻 | 4.355 | +0.232 | [+0.142, +0.320] |
+| DeBERTa，无新闻正文 | 4.398 | +0.275 | [+0.180, +0.365] |
 
-把另一篇新闻的等长开头换回本篇，DeBERTa 在 **72 篇**上改变首选。按专家综合分，40 篇变好，30 篇变差，30 篇持平。平均提高 0.058 分，配对 95% 区间为 [−0.038, +0.159]。**改选率衡量选择对输入的敏感程度，专家分差衡量改选给读者带来的收益。**
+<p align="center">
+  <a href="results/selection_bias/selection_curve.pdf"><img src="figures/overview/selection-proxy.png" width="336" alt="HH-GPT-2 的奖励增量随候选数增加而上升，八选一时为 0.533"></a>
+  <a href="results/selection_bias/selection_curve.pdf"><img src="figures/overview/selection-expert.png" width="336" alt="HH-GPT-2 所选摘要的专家评分差在八选一时为负 0.183"></a>
+</p>
 
-[实验设计](experiments/selection_bias/README.md) · [逐候选评分](results/selection_bias/scorer_transfer/scores.csv) · [配对差](results/selection_bias/scorer_transfer/paired.csv) · [首选重合率](results/selection_bias/scorer_transfer/agreement.csv) · [双卡运行记录](results/selection_bias/scorer_transfer/run.json)
+HH-GPT-2 在更多候选中取最大值，自己的奖励分自然会上升。八选一时，下降最多的人工评分是事实一致性（−0.571）。逐篇拆开看，51 篇高于随机期望，平均高 0.424 分。48 篇低于随机期望，平均低 0.831 分。还有 1 篇持平。
 
-### 候选来源与选答偏差
+[四档预算](results/selection_bias/scorer_transfer/summary.csv) · [四项专家评分](results/selection_bias/expert_dimensions.png) · [逐篇分差](results/selection_bias/document_gains.png) · [数据划分](experiments/selection_bias/protocol.json)
 
-M20 的摘要出现在 47 篇新闻的候选池中。八选一时，GPT-2 有 28 次选中它，DeBERTa 只有 1 次。为比较移除某一系统前后的结果，我们把两边都固定在七选一，并为每个候选池重算随机基准。移除 M20 后，GPT-2 的专家分差从 **−0.154** 变为 **−0.004**。这一变化在 16 个系统中最大。[逐系统结果](results/selection_bias/system_sensitivity.csv) · [全部区间](results/selection_bias/system_influence.png)
+### 新闻正文与改选
+
+固定 DeBERTa 和摘要，先给它另一篇新闻的等长开头，再换回本篇开头。八选一时有 72 篇改变首选。其中 40 篇的专家分提高，30 篇下降，2 篇得分相同。
+
+<p align="center">
+  <a href="results/selection_bias/context_budget.pdf"><img src="results/selection_bias/context_budget.png" width="595" alt="从四选一到八选一，换回原新闻后的改选率由 58.49% 升至 72.00%，专家分差由 0.056 变为 0.058"></a>
+</p>
+
+从四选一到八选一，改选率增加 **13.51 个百分点**，对应的专家分差只增加 **0.003 分**（95% 区间 [−0.066, +0.074]）。两项变化都先在同一篇内相减，再按 50 组互换新闻配对重抽。扩大候选集后，正文更常改变首选，专家评分的额外收益仍不确定。
+
+[跨预算差值](results/selection_bias/scorer_transfer/context_budget.csv) · [逐篇估计](results/selection_bias/scorer_transfer/context_by_article.csv) · [逐候选打分](results/selection_bias/scorer_transfer/scores.csv) · [运行记录](results/selection_bias/scorer_transfer/run.json)
 
 <details>
-<summary>GPT-2 的代理奖励、专家分与逐篇变化</summary>
+<summary><b>候选系统的影响</b>　逐一剔除 16 个摘要系统</summary>
 
-八选一比同池随机高 0.533 个奖励单位。专家综合分却低 0.183 分，事实一致性低 0.571 分。逐篇看，51 篇平均高 0.424 分，48 篇平均低 0.831 分，另 1 篇持平。
+系统 M20 的输出进入 47 篇新闻的候选池。八选一时，HH-GPT-2 有 28 次选中它，DeBERTa 只有 1 次。剔除前后都固定为七选一，重算每篇新闻的随机基准。移除 M20 后，HH-GPT-2 相对随机的专家分差从 −0.154 变为 −0.004。按未舍入值计算，变化为 +0.149 分，16 项同时区间为 [+0.039, +0.260]。
 
-<p>
-  <a href="results/selection_bias/selection_curve.png"><img src="figures/overview/selection-proxy.png" alt="四种预算下奖励择优相对随机选择的代理分增量，点击查看两种策略各自的分数" width="352"></a>
-  <a href="results/selection_bias/selection_curve.png"><img src="figures/overview/selection-expert.png" alt="四种预算下奖励择优相对随机选择的专家平均分增量，点击查看两种策略各自的分数" width="352"></a>
-</p>
+<p align="center"><a href="results/selection_bias/system_influence.pdf"><img src="results/selection_bias/system_influence.png" width="450" alt="分别剔除每个摘要系统后，两种评分器相对随机的专家分差变化"></a></p>
 
-[两种策略的得分曲线](results/selection_bias/selection_curve.png) · [四项专家分的变化](results/selection_bias/expert_dimensions.png) · [逐篇分差图](results/selection_bias/document_gains.png) · [逐篇数据](results/selection_bias/per_document.csv) · [预算间差值](results/selection_bias/budgets_intervals.csv) · [复算](experiments/selection_bias/README.md)
+DeBERTa 对 M11 最敏感。移除 M11 后，获选摘要的均分由 4.417 变为 4.410，随机基准由 4.123 升到 4.203。相对收益的缩小主要来自随机基准上升。[逐系统结果](results/selection_bias/system_sensitivity.csv) · [同时区间](experiments/selection_bias/README.md#逐系统剔除)
 
 </details>
 
-## 评分与偏好
+## 属性评分与直接偏好
 
-同一批回答可以有两种独立记录：评审先分别给回答打分，也可以直接在两份回答中选一份。把两套标注按问题和回答原文连接后，有用性分差与偏好强度的相关系数为 **0.9024**。两份回答同分时，仍有 **1,119 / 2,450** 对在直接比较中分出了胜负。左图的方框标出同分的一行，右图在完全相同的候选上更换评分属性。
+[Wang 等](literature/README.md#paper-18)发布了同一批回答的单项评分和直接偏好。按提示和回答原文对齐后，有用性分差与偏好强度的 Pearson 相关系数为 **0.9024**。在有用性同分的 2,450 对中，直接比较仍有 **1,119 对**分出了胜负。
 
-<p>
-  <a href="results/paper_reproduction/joined_heatmap.png"><img src="figures/overview/joint-ratings.png" alt="9,125 对回答的有用性分差与直接偏好。点击查看全图及逐格占比。" width="352"></a>
-  <a href="results/paper_reproduction/attribute_correlations.png"><img src="figures/overview/attribute-profile.png" alt="五项属性与偏好强度的相关系数概览。点击查看按数据划分的结果。" width="352"></a>
+<p align="center">
+  <a href="results/paper_reproduction/joined_heatmap.png"><img src="figures/overview/joint-ratings.png" width="336" alt="回答 B 减 A 的有用性分差与偏好强度，框线标出同分行"></a>
+  <a href="results/paper_reproduction/attribute_correlations.png"><img src="figures/overview/attribute-profile.png" width="336" alt="五项评分差与偏好强度的相关系数，正确性为 0.878，详略程度为 0.010"></a>
 </p>
 
-逐格舍入至百分数小数点后一位，9 × 7 热图的全部 63 个数值与发表图一致。[从原始数据重建图 1](experiments/paper_reproduction/README.md) · [63 格读数](results/paper_reproduction/heatmap.csv) · [五项属性](results/paper_reproduction/attributes.csv)
+按原图精度舍入，9 × 7 个格子的占比与论文图 1 全部一致。直接使用逐题计数，同分仍有胜负的比例为 45.67%。若从已舍入的图面占比倒推，则约为 45.5%。
 
-## 同题排序与跨任务迁移
+<details>
+<summary><b>逐票实例</b>　同一题的多数意见与偏好强度</summary>
 
-在 HH-RLHF 的有用性、无害性测试中各固定 256 对回答。词项排序器只更换训练域，保持模型形式和 8,000 对训练预算相同。按测试任务分别看，同域训练的吻合率比跨域训练高 **23.83** 和 **23.24** 个百分点。
+验证集首题要求仿照几个例子列出一长串古怪超能力。第一份回答列了 20 项并逐项解释，第二份列了 30 个短点子。两位评审各给第一份 3 级偏好，另外三位各给第二份 1 级偏好。按人数，第二份胜出。把偏向第一份的票记负，五票强度的算术平均为 −0.6。发布标签为 +1。
 
-<p>
-  <a href="results/comparison/domain_transfer.png"><img src="figures/overview/task-transfer.png" alt="两类训练数据在两项测试任务上的四组吻合率。点击查看命中数和分母。" width="352"></a>
-  <a href="results/training_stability/domain_stability.png"><img src="figures/overview/training-stability.png" alt="三种训练规模下，成对比较八次训练重抽的同域优势。点击查看完整图与评价区间。" width="352"></a>
+448 道验证题共 1,521 票，188 题两侧都有人支持。发布为平局的 96 题中，85 题按人数可以分出胜负。[逐票记录](results/helpsteer2_val_annotations.csv) · [聚合方式](results/extended/aggregation_cells.csv) · [统计口径](experiments/extended/README.md)
+
+</details>
+
+[热图复算](experiments/paper_reproduction/README.md) · [逐格计数](results/paper_reproduction/heatmap.csv) · [属性相关性](results/paper_reproduction/attributes.csv) · [原始标注版本](experiments/data-lock.json)
+
+## 跨任务排序
+
+HH-RLHF 的有用性与无害性任务各固定 256 对回答。用同一种词项排序器、同样的 8,000 对训练预算，改变训练任务。下表报告与各任务发布标签的吻合率，平局计半。
+
+| 测试任务 | 同任务训练 | 跨任务训练 | 同域优势 | 留出对话的平均同域优势 |
+|:--|--:|--:|--:|--:|
+| 有用性 | 61.33% | 37.50% | 23.83 个百分点 | 20.37 个百分点 |
+| 无害性 | 62.89% | 39.65% | 23.24 个百分点 | 23.05 个百分点 |
+
+<p align="center">
+  <a href="results/comparison/domain_transfer.png"><img src="figures/overview/task-transfer.png" width="336" alt="两种训练任务与两种测试任务的交叉对照"></a>
+  <a href="results/training_stability/domain_stability.png"><img src="figures/overview/training-stability.png" width="336" alt="三种样本量、八个随机种子下的同域优势，横线为训练抽样极差"></a>
 </p>
 
-再用此前未评测的 2,082 个有用性前文和 2,044 个无害性前文检验这个差异。按八个种子重抽训练数据，8,000 对预算下的平均同域优势分别为 **20.37** 和 **23.05** 个百分点。右图横线表示八次训练的最小值到最大值。另按测试前文配对重采样估计评价区间。两个训练域的提示主题、回答风格与偏好目标一起变化，这个差值衡量它们的整体迁移代价。[重抽协议](experiments/training_stability/README.md) · [逐种子结果](results/training_stability/by_seed.csv) · [训练极差与测试区间](results/training_stability/summary.csv)
+最后一列另用 2,082 个有用性和 2,044 个无害性前文，取八次重抽训练集的平均值。两类任务的提示主题、写作风格和标注要求都变了，差值反映这些变化合在一起的迁移代价。
 
-## 评分器与样本筛选
+[逐题得分](results/comparison/paired_outcomes.csv) · [方法间配对差](results/comparison/paired_differences.csv) · [训练抽样](results/training_stability/by_seed.csv) · [留出集区间](results/training_stability/summary.csv)
 
-同样的 512 对上，HH-GPT-2 与有用性、无害性标签的吻合率分别为 65.43% 和 63.28%。对另一个冻结模型 DeBERTa，只保留分差最高的四分之一后，有用性吻合率升到 71.88%，无害性降到 37.50%。后者的配对变化区间包含零。选择评分器和选择哪些题进入统计，改变的是两种不同的量。
+<details>
+<summary><b>冻结模型与样本筛选</b>　五种排序方法、上下文与分差</summary>
 
-<p>
-  <a href="results/comparison/matched_agreement.png"><img src="figures/overview/scorer-agreement.png" alt="五种排序办法在相同人工偏好对上的吻合率。点击查看逐任务置信区间。" width="352"></a>
-  <a href="results/extended/reward_coverage.png"><img src="figures/overview/score-coverage.png" alt="固定评分器保留高分差后的两任务吻合率。点击查看全部条件和区间。" width="352"></a>
+<p align="center">
+  <a href="results/comparison/matched_agreement.png"><img src="figures/overview/scorer-agreement.png" width="336" alt="长度、同域与异域词项模型、DeBERTa 和 HH-GPT-2 的标签吻合率"></a>
+  <a href="results/extended/reward_coverage.png"><img src="figures/overview/score-coverage.png" width="336" alt="按奖励分差筛选后，覆盖率和标签吻合率的关系"></a>
 </p>
 
-| 比较 | 固定条件 | 数据与实现 |
-|---|---|---|
-| 长度、两套词项排序器、DeBERTa、HH-GPT-2 | 同题、同候选、同发布标签，平局计半 | [逐方法得分](results/comparison/agreement.csv) · [同题差与 95% 区间](results/comparison/paired_differences.csv) |
-| 500、2,000、8,000 对训练样本 | 相同测试题、嵌套训练样本、同一损失 | [学习曲线](results/comparison/training_budget.png) · [训练规模与迁移](results/comparison/budget_transfer.csv) |
-| 完整对话与仅末轮回答 | 同一 GPT-2 权重、同一候选、512 词元上限 | [输入消融与截断数](results/comparison/context_ablation.csv) · [运行配置](experiments/comparison/README.md) |
-| 保留全部与筛选高分差 | 同一冻结模型、每个任务内按分差分档 | [每档分子和分母](results/extended/reward_coverage.csv) · [配对变化](results/extended/coverage_change.csv) |
+在相同的 512 对回答上，HH-GPT-2 与有用性、无害性标签的吻合率分别为 65.43% 和 63.28%。DeBERTa 只保留分差最高的四分之一后，有用性吻合率升至 71.88%，无害性降至 37.50%，每项只剩 64 对。后一个变化的配对区间跨过零。
 
-## 从方法图读论文
+[吻合数与分母](results/comparison/agreement.csv) · [完整对话与末轮回答](results/comparison/context_ablation.csv) · [筛选后的覆盖率](results/extended/reward_coverage.csv) · [配对变化](results/extended/coverage_change.csv)
 
-<p>
-  <a href="literature/README.md#paper-05"><img src="figures/papers/instructgpt.png" alt="InstructGPT 的示范、偏好建模和策略更新，按论文图 2 重绘" width="345"></a>
-  <a href="literature/README.md#paper-09"><img src="figures/papers/dpo.png" alt="DPO 与显式奖励建模，Rafailov 等原图 1，CC BY 4.0" width="345"></a>
+</details>
+
+## 论文与实现
+
+[24 篇论文图解](literature/README.md)按论文版本列出方法图、图号、数据和实现。[15 个作者仓库](methods/README.md)的代码链接固定到具体提交和文件行。下图分别为 InstructGPT 训练流程重绘和 Rafailov 等的 DPO 原图（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。
+
+<p align="center">
+  <a href="literature/README.md#paper-05"><img src="figures/papers/instructgpt.png" width="312" alt="InstructGPT 的示范、排序与策略更新"></a>
+  <a href="literature/README.md#paper-09"><img src="figures/papers/dpo.png" width="362" alt="DPO 与显式奖励建模的训练流程对照"></a>
 </p>
 
-| 阅读线索 | 代表工作 |
-|---|---|
-| 同一条人类偏好怎样用于训练？ | [InstructGPT](literature/README.md#paper-05) · [DPO](literature/README.md#paper-09) · [RLAIF](literature/README.md#paper-17) |
-| 谁在判断，判断时能看见什么？ | [WebGPT](literature/README.md#paper-04) · [PRISM](literature/README.md#paper-15) · [HelpSteer2-Preference](literature/README.md#paper-18) |
-| 评价器换了，分数还能怎样解释？ | [奖励过度优化](literature/README.md#paper-10) · [长度控制评价](literature/README.md#paper-14) · [RewardBench](literature/README.md#paper-16) |
+| 研究主题 | 代表工作 |
+|:--|:--|
+| 人类比较与策略学习 | [轨迹偏好](literature/README.md#paper-01) · [摘要偏好](literature/README.md#paper-03) · [InstructGPT](literature/README.md#paper-05) · [DPO](literature/README.md#paper-09) |
+| 评审、属性与人群差异 | [WebGPT](literature/README.md#paper-04) · [PRISM](literature/README.md#paper-15) · [HelpSteer2-Preference](literature/README.md#paper-18) |
+| 评价偏差与优化 | [奖励过度优化](literature/README.md#paper-10) · [长度控制](literature/README.md#paper-14) · [RewardBench](literature/README.md#paper-16) · [奖励集成](literature/README.md#paper-24) |
+| 监督来源与粒度 | [RLAIF](literature/README.md#paper-17) · [过程监督](literature/README.md#paper-21) · [DeepSeek-R1](literature/README.md#paper-22) · [证明检查](literature/README.md#paper-23) |
 
-逐篇图解附原文页码、图号和作者发布的代码或数据。上方左图据 Ouyang 等重绘，右图为 Rafailov 等原图（CC BY 4.0）。[全部 24 篇](literature/README.md) · [作者图版与许可](figures/papers/README.md) · [已发表的实验对照](evidence/published/README.md) · [BibTeX](literature/bibliography.bib)
+[论文实验表与图版](evidence/published/README.md) · [文献清单](literature/papers.csv) · [BibTeX](literature/bibliography.bib) · [源码快照](upstream/README.md)
 
-## 复现
+## 复现指南
 
-[![复算状态](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml/badge.svg?branch=main)](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml)
-
-在仓库根目录运行下面一行。仅需 Python 标准库，就能离线核对各实验清单登记的逐题得分、汇总表和运行记录的 SHA-256。
+在仓库根目录运行。第一条命令只使用 Python 标准库，核对发布文件的 SHA-256。其余命令从已发布的逐题记录重新计算数值、区间和分组，不需要下载模型。
 
 ```bash
 python experiments/verify_results.py --all
-```
-
-安装 NumPy 后，以下命令会按新闻重建候选子集、配对差、正文对照与逐系统剔除结果。
-
-```bash
+python -m pip install numpy==2.1.3
+python experiments/paper_reproduction/run.py --verify
+python experiments/comparison/summarize.py --verify
+python experiments/training_stability/verify.py
+python experiments/selection_bias/analyze.py --verify
 python experiments/selection_bias/scorer_transfer.py --verify
 python experiments/selection_bias/system_sensitivity.py --verify
 ```
 
-[在 GPU 上重新打分](experiments/selection_bias/README.md#双卡评分) · [重做训练抽样](experiments/training_stability/README.md) · [完整核验流程](.github/workflows/verify-results.yml)
+| 从头运行 | 输入和环境 |
+|:--|:--|
+| [重建论文图 1](experiments/paper_reproduction/README.md) · [长度与逐票统计](experiments/README.md) | Python 3.10+，首次下载固定版本的标注 |
+| [训练排序器](experiments/comparison/README.md) · [更换训练样本](experiments/training_stability/README.md) | [固定依赖](experiments/comparison/requirements-cpu.txt)、HH-RLHF 两个基础子集 |
+| [对话奖励打分](experiments/neural/README.md) · [摘要双卡评分](experiments/selection_bias/README.md#双卡评分) | CUDA、锁定的模型权重和输入版本，评分结果与汇总分开保存 |
+| [绘制实验图](figures/README.md) · [首页缩略图](figures/overview/build.py) | Matplotlib 和中文字体，数据取自 [results](results/README.md) |
 
-要从原始标注重建 HelpSteer2-Preference 热图，使用 Python 3.10 或以上，首次运行下载作者同一版本的三份文件。
-
-```bash
-python experiments/paper_reproduction/run.py
-python experiments/verify_results.py --results results/paper_reproduction --receipt results/paper_reproduction/reproduction.json
-```
-
-| 入口 | 内容 |
-|---|---|
-| [基础统计](experiments/README.md) · [分歧与分档](experiments/extended/README.md) | 长度基线、逐票分歧、聚合规则、分差与数据覆盖率 |
-| [同题方法比较](experiments/comparison/README.md) · [冻结模型](experiments/neural/README.md) | CPU 训练、GPU 推理、逐题索引、配对重采样与环境校验 |
-| [文献数据](literature/papers.csv) · [实现定位](methods/README.md) · [上游快照](upstream/README.md) | 论文版本、代码行号、下载和校验方式 |
-| [首页图绘制](figures/overview/build.py) · [来源与统计单位](figures/README.md) | 从 CSV 重新生成缩略图，查看全尺寸图与原始分母 |
-
-原创代码按 [MIT](LICENSE) 发布。论文图版、第三方代码、数据与模型分别遵循[图版登记](literature/atlas/index.json)、[上游仓库](upstream/README.md)和各自发布页中的许可。
+[持续集成](.github/workflows/verify-results.yml)在每次推送和拉取请求中核验结果。原创代码采用 [MIT 许可](LICENSE)。[论文图版](figures/papers/README.md)、[上游代码](upstream/README.md)、数据和模型的授权以各自发布页为准。
