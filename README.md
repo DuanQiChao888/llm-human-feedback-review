@@ -2,13 +2,13 @@
 
 [![复算状态](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml/badge.svg?branch=main)](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml)　[论文图解](literature/README.md)　·　[作者实现](methods/README.md)　·　[逐题数据](results/README.md)　·　[复现指南](#复现指南)　·　[图表索引](figures/README.md)
 
-人类评分如何转化为偏好标签，奖励模型又能在多大程度上保留原有的排序？这里汇集 [24 篇论文的方法图](literature/README.md)和 [15 个作者仓库的实现](methods/README.md)，并在三套公开数据上比较标注方式、训练任务与选答结果。
+本项目研究大语言模型如何从人类偏好中学习排序，以及奖励最高的回答在独立评审中得分如何。项目收录 [24 篇论文的方法图](literature/README.md)与 [15 个作者仓库的实现](methods/README.md)。下列分析使用已发布的回答和评审记录，保留逐题得分与配对结果。
 
-| 数据集 | 比较对象 | 材料 |
-|:--|:--|:--|
-| [SummEval](#摘要选答与人工评价) | 100 篇新闻，每篇 8 份摘要 | [选答](experiments/selection_bias/README.md) · [评分](results/selection_bias/scorer_transfer/panel_directions.csv) |
-| [HelpSteer2](#属性评分与直接偏好) | 9,125 对回答的属性分和直接偏好 | [复算](experiments/paper_reproduction/README.md) · [选票](results/helpsteer2_val_annotations.csv) |
-| [HH-RLHF](#跨任务排序) | 512 对测试回答，另留出 4,126 个对话 | [排序](experiments/comparison/README.md) · [迁移](experiments/training_stability/README.md) |
+| 数据集 | 样本与对照 |
+|:--|:--|
+| [SummEval](#摘要选答与人工评价) | 100 篇新闻，每篇 8 份摘要。[候选选择](experiments/selection_bias/README.md)与[评审分歧](results/selection_bias/scorer_transfer/panel_directions.csv) |
+| [HelpSteer2](#属性评分与直接偏好) | 9,125 对回答，含 448 对验证样本。[五项评分](experiments/paper_reproduction/README.md)与[逐票记录](results/helpsteer2_val_annotations.csv) |
+| [HH-RLHF](#跨任务排序) | 512 对测试回答，另留出 4,126 个对话。[同题排序](experiments/comparison/README.md)与[任务迁移](experiments/training_stability/README.md) |
 
 ## 摘要选答与人工评价
 
@@ -23,6 +23,20 @@
 在全部 100 篇新闻上，先逐篇计算两种选法的分差，再用专家分差减众包分差，平均为 **+0.435 分**，配对 95% 区间为 **[+0.206, +0.657]**。区间按新闻重抽，评审记录固定。两套评分器的训练数据、分词和输入格式也有差别。
 
 [评分差与区间](results/selection_bias/scorer_transfer/panel_contrasts.csv) · [逐篇选择](results/selection_bias/scorer_transfer/panel_directions.csv) · [原始分项](results/selection_bias/candidates.csv) · [计算方法](experiments/selection_bias/README.md#评审群体与选答分差)
+
+<details>
+<summary><b>散点图中的一篇新闻</b>　右下角的 (2.67, −0.75)</summary>
+
+新闻 <code>cnn-test-e49792c337d3…</code> 提到被告已定罪，量刑程序尚未开始。系统 M11 把量刑写成已经完成。下表将两套模型的首选与两组评审的综合分逐一对齐。
+
+| 评分器 | 首选系统 | 专家 | 众包 |
+|:--|:--|--:|--:|
+| DeBERTa | M0 | 4.333 | 3.250 |
+| HH-GPT-2 | M11 | 1.667 | 4.000 |
+
+用未舍入值按列相减，就得到这个点的两个坐标。以新闻和系统编号为键，可将[候选评分](results/selection_bias/candidates.csv)、[模型输出分数](results/selection_bias/scorer_transfer/scores.csv)与[首选记录](results/selection_bias/scorer_transfer/panel_directions.csv)连接起来。[新闻与评审数据版本](experiments/selection_bias/data-lock.json)
+
+</details>
 
 ### 候选数与奖励
 
@@ -141,7 +155,7 @@ HH-RLHF 的有用性与无害性任务各固定 256 对回答。用同一种词�
 
 ## 复现指南
 
-在仓库根目录运行。第一条命令只使用 Python 标准库，核对发布文件的 SHA-256。其余命令从已发布的逐题记录重新计算数值、区间和分组，不需要下载模型。
+从仓库根目录运行。第一条命令用 Python 标准库核对发布文件的 SHA-256。安装 NumPy 后即可离线重算各组统计量和置信区间。
 
 ```bash
 python experiments/verify_results.py --all

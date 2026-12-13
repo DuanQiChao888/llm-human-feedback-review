@@ -42,6 +42,31 @@ print(counts)
 
 在 83 篇选中不同摘要的新闻中，有 73 篇的两组评分都能区分高低。若检验排序冲突，39/83 的分母保留同分，39/73 的分母排除同分。若比较两种选法带给读者的平均分差，使用全部 100 篇，选中同一份的差值记为零。
 
+### 从候选表还原一个散点
+
+下例直接按候选编号取分，独立核对[首页](../README.md#摘要选答与人工评价)中排名相反的个案。两张表内的候选顺序不同，连接时使用系统编号。横坐标为两份摘要的专家均分差，纵坐标为众包均分差。
+
+```python
+import csv
+from pathlib import Path
+
+root = Path("results/selection_bias")
+article = "cnn-test-e49792c337d3f4c13e22f710efa44cf6a4e59aba"
+
+def scores(file):
+    with (root / file).open(encoding="utf-8", newline="") as f:
+        return {r["system_id"]: r for r in csv.DictReader(f) if r["article_id"] == article}
+
+human = scores("candidates.csv")
+model = scores("scorer_transfer/scores.csv")
+assert human.keys() == model.keys() and len(human) == 8
+left = max(model, key=lambda k: float(model[k]["deberta"]))
+right = max(human, key=lambda k: float(human[k]["reward"]))
+gap = [float(human[left][k]) - float(human[right][k]) for k in ("expert_mean", "crowd_mean")]
+assert (left, right) == ("M0", "M11")
+print(left, right, [round(x, 2) for x in gap])  # M0 M11 [2.67, -0.75]
+```
+
 ### 抽样与区间
 
 在 8 份摘要中不放回选取 1、2、4、8 份，分别有 8、28、70、1 个子集。10,700 个子集共享 100 篇新闻。每篇的全部子集先取平均，再对新闻等权汇总。不同预算之间也在同一篇内相减。
