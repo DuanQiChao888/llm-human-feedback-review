@@ -1,0 +1,6 @@
+# Preserve the exact bytes of the five csv.DictWriter reports (CRLF).
+heldout_checkpoints.csv -text !eol whitespace=cr-at-eol
+online_by_run.csv -text !eol whitespace=cr-at-eol
+online_steps.csv -text !eol whitespace=cr-at-eol
+reward_by_method.csv -text !eol whitespace=cr-at-eol
+reward_by_seed.csv -text !eol whitespace=cr-at-eol

@@ -2,6 +2,8 @@
 
 | 图 | 数据来源与统计单位 | 原始材料 |
 |---|---|---|
+| [模型规模与 KL](../results/scaling/inference/scale_curves.png) · [停止条件](../results/scaling/inference/scale_budget.png) | 12 次在线训练，48 条提示按题配对 | [轨迹](../results/scaling/inference/trajectories.csv) · [绘图](../experiments/scaling/inference/draw.py) |
+| [偏好排序](../results/scaling/inference/scale_rm.png) · [固定复评](../results/scaling/inference/scale_fixed.png) | 30 次奖励训练，两个规模共用一套 1.5B 评分器复核在线生成 | [统计](../results/scaling/README.md) · [复算](../experiments/scaling/inference/effects.py) |
 | [排序与改选](../results/p0_analysis/rm.png) | HelpSteer2，352 对严格偏好，三个训练种子 | [预测](../results/p0/rm_predictions.csv) · [绘图](../experiments/p0_analysis/plot.py) |
 | [在线训练](../results/p0_analysis/online.png) · [长度分解](../results/p0_analysis/budget.png) | 48 条留出提示，三档 KL 约束，每档两个训练种子 | [逐题记录](../results/p0/heldout_values.csv) · [配对分析](../results/p0_analysis/README.md) |
 | [InstructGPT 训练流程](rlhf.svg) | 依据 Ouyang 等的 InstructGPT 图 2 重绘 | [绘图脚本](draw_methods.py) · [作者原文](https://arxiv.org/abs/2203.02155) |

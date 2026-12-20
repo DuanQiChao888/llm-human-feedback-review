@@ -1,0 +1,10 @@
+{
+  "scorer": "1.5B",
+  "B": "B_42",
+  "E": "E_2026",
+  "control_max_abs_error": 0.0,
+  "rows": 3168,
+  "device": "NVIDIA GeForce RTX 3090",
+  "scorer_input": "user prompt and answer only",
+  "score_units": "Compare each scorer only to itself"
+}

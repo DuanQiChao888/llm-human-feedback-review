@@ -106,9 +106,9 @@ python experiments/selection_bias/plot_controls.py
 python experiments/selection_bias/plot_panels.py
 ```
 
-## 双卡评分
+## 分片评分
 
-实际运行采用 Python 3.10、CUDA 版 PyTorch 2.11、Transformers 4.41.2 和两张 RTX 3090。已有匹配的 CUDA 版 PyTorch 时，可按以下步骤运行。模型下载、数据校验与离线核验分开执行。将 0 和 1 换成可用的 GPU 编号，单卡也可以只传一个编号。
+实际运行采用 Python 3.10、CUDA 版 PyTorch 2.11、Transformers 4.41.2 和 RTX 3090。已有匹配的 CUDA 版 PyTorch 时，可按以下步骤运行。模型下载、数据校验与离线核验分开执行。将 0 和 1 换成可用的 GPU 编号，单卡也可以只传一个编号。
 
 ```bash
 python -m pip install numpy pyarrow transformers==4.41.2 tokenizers==0.19.1 huggingface-hub==0.23.4 safetensors==0.4.5 sentencepiece==0.2.0
@@ -118,7 +118,7 @@ python experiments/selection_bias/scorer_transfer.py --devices 0 1 --out .cache/
 python experiments/selection_bias/scorer_transfer.py --out .cache/transfer-run --verify
 ```
 
-每对互换新闻在同一张卡上处理。两张卡各处理 50 篇、400 份候选和 1,200 个输入。[运行记录](../../results/selection_bias/scorer_transfer/run.json) · [文件摘要与重抽单位](../../results/selection_bias/scorer_transfer/reproduction.json) · [权重清单](../neural/model-lock.json)
+每对互换新闻在同一张卡上处理。每个分片包含 50 篇、400 份候选和 1,200 个输入。[运行记录](../../results/selection_bias/scorer_transfer/run.json) · [文件摘要与重抽单位](../../results/selection_bias/scorer_transfer/reproduction.json) · [权重清单](../neural/model-lock.json)
 
 以上命令复用已发布的 GPT-2 逐候选表。单独从头构造 GPT-2 基准可运行下列命令，输出写入独立目录。原始新闻与摘要留在本地缓存。
 

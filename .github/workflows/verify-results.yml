@@ -16,6 +16,11 @@ jobs:
           persist-credentials: false
       - name: Check released file digests
         run: python3 experiments/verify_results.py --all
+      - name: Cross-check both model sizes and reproduce paired effects
+        run: |
+          python3 experiments/scaling/verify.py
+          python3 experiments/scaling/inference/effects.py --out "$RUNNER_TEMP/scaling"
+          python3 experiments/verify_results.py --results "$RUNNER_TEMP/scaling" --receipt results/scaling/inference/reproduction.json
       - name: Recompute estimates and intervals from item-level records
         run: |
           python3 -m venv "$RUNNER_TEMP/result-check"

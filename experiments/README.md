@@ -1,5 +1,7 @@
 # 人类偏好与选答评测
 
+[模型规模与 KL 约束](scaling/README.md)包含 Qwen2.5-1.5B 的训练、两个规模的固定评分器复评及[逐题配对分析](../results/scaling/README.md#复算)。
+
 [评分器与正文对照](selection_bias/README.md) · [任务迁移](comparison/README.md) · [训练稳定性](training_stability/README.md) · [属性与偏好](paper_reproduction/README.md)
 
 ## 奖励与策略训练
@@ -10,7 +12,7 @@
 
 两项分析使用作者发布的人工标签。第一项检验选择较长回答能在多大程度上还原发布的偏好标签，第二项检查面对同一对回答时评分员是否选择同一边。所有输入、过滤步骤和结果均可在 CPU 上复算。
 
-另从第一项的测试数据中抽取 512 对，在 GPU 上用同一个公开奖励模型打分，将模型与长度规则放在相同题目上比较。见[奖励模型实验与单双卡复核](neural/README.md)。
+另从第一项的测试数据中抽取 512 对，在 GPU 上用同一个公开奖励模型打分，将模型与长度规则放在相同题目上比较。见[奖励模型实验与分片复核](neural/README.md)。
 
 ## 运行
 

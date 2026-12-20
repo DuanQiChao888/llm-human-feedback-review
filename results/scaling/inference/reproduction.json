@@ -1,0 +1,13 @@
+{
+  "draws": 10000,
+  "random_seed": 15017,
+  "sha256": {
+    "evaluator_sensitivity.csv": "6da37c3dc915b767a747acce5ff9eaed4216a738f632a25fd4f8342cd5478a22",
+    "trajectories.csv": "0d0de84ae303a2cc577fd144fea884f86e57bcdaf5b6640fed9beaf247100a6f",
+    "crossings.csv": "4d119aaa7c621e55b2060572e352791f9a9fbc3c688e13e3b3fede6e3cf08bc5",
+    "seed_counts.csv": "0596bd3b6cc19188b553d7b8e79e7db5f1d6f73e5d4ef7de5fee01732427aa19",
+    "weak_to_strong.csv": "ef890d8b2310b0a0dfa7105c598a64da0f597407643a3ddd5d215d5b80a13505",
+    "interactions.csv": "0e35b0b261b2d2a9110a4ceff0491becec996035cf19cde394c8fa93f185fa46",
+    "strength.csv": "23cc8dc90a72e9f9921870e51cebdda1f85333e035a4c5026415a26e6041f6f8"
+  }
+}

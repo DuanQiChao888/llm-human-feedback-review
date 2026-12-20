@@ -18,6 +18,8 @@ RELEASE_GROUPS = (
     "training_stability",
     "p0",
     "p0_analysis",
+    "scaling",
+    "scaling/inference",
 )
 
 

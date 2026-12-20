@@ -1,0 +1,93 @@
+{
+  "source": "nvidia/HelpSteer2",
+  "source_revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+  "reward": {
+    "model": "Qwen/Qwen2.5-1.5B",
+    "methods": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "seeds": [
+      42,
+      2026,
+      3407
+    ],
+    "epochs": 1,
+    "micro": 8,
+    "batch": 32,
+    "maxlen": 512,
+    "lr": 0.0001,
+    "chunk": 4
+  },
+  "online": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "seeds": [
+      42,
+      2026
+    ],
+    "beta": [
+      0.01,
+      0.05,
+      0.2
+    ],
+    "steps": 200,
+    "micro": 4,
+    "lr": 1e-05,
+    "proxy": "B_42",
+    "eval": "E_2026",
+    "prompts_per_step": 4,
+    "completions_per_prompt": 4,
+    "heldout": 48,
+    "eval_interval": 20,
+    "adapter_parameters": 2179072
+  },
+  "environment": {
+    "python": "3.10.20",
+    "torch": "2.11.0+cu126",
+    "transformers": "4.41.2",
+    "tokenizers": "0.19.1",
+    "safetensors": "0.4.5",
+    "numpy": "1.23.5",
+    "huggingface-hub": "0.23.4",
+    "platform": "6 x NVIDIA GeForce RTX 3090"
+  },
+  "comparison": {
+    "reference": "Qwen2.5-0.5B",
+    "new": "Qwen2.5-1.5B",
+    "bootstrap_seed": 15017,
+    "bootstrap_draws": 10000,
+    "bootstrap_units": [
+      "validation pair",
+      "held-out prompt"
+    ],
+    "fixed_scorer_model": "Qwen2.5-1.5B",
+    "fixed_scorers": [
+      "B_42",
+      "E_2026"
+    ]
+  },
+  "sha256": {
+    "audit.json": "7d452ccc01c73aa3f99295b03535848b93be040959293a94a50ea027703b3a28",
+    "comparison/fixed_15_by_prompt.csv": "4840ba83d7d50e165807c653db6481b70895c4d00f89f2d2c921123a2797d255",
+    "comparison/fixed_15_summary.csv": "6437725aa80ca022aaf75e7d58d17f1e628bf341917cfbe60b4e7340596c928d",
+    "comparison/fixed_review.json": "f2304d409dd8a8c45fc4ec43fb5e262626d177d48212d46c1aca01dac404d94e",
+    "comparison/online_by_seed.csv": "9af2e339a5ee7e2c2e6928fa908568daafe4f99d2ec313d54dabb8066fc60451",
+    "comparison/online_paired.csv": "c69a96fe663e0c1d8f6121b56a08f2808fbb1c1843c5b9188781201f4e5c8df9",
+    "comparison/online_summary.csv": "30e937a46fece6ca4f42ae5768365db90754d6a65a9908cafe59951ce7b1edb3",
+    "comparison/reward_by_seed.csv": "a326bb3550bb0704876b0a13cf365e3a4ec4ed5c40d4d5926e1acfd4159811fa",
+    "comparison/reward_summary.csv": "46961fb87e16b28f3b33b32687a764e564e9a18ed6247b36ba7765e48c508250",
+    "comparison/reward_weighting.csv": "017b06ebb0160d001e2692cfee9ef957f446e24d90f0fbef103a02c26809a84a",
+    "comparison/shared_prompts.csv": "5f8c95bff98474137e27a53b6b16ac4da1e6d3a12961fdcd7e3ef56110a08186",
+    "davidson.json": "7120f3247e758b5ffe2370b6483a9ed8ac5025d905af920390878c0dec7e4fe2",
+    "heldout_checkpoints.csv": "77638cd9b5d0aaffcfb8362debcbf06df053c077b505f3a302b855826d93d9b1",
+    "heldout_values.csv": "4b53525aac4119363a8c4e5a833eb4bc2cbfb53929414fad2d47d013abab1e31",
+    "online_by_run.csv": "2e9f91b08bc76279d233c78abaa5e0c37cc996952d8193ed26ebc5dfbc597138",
+    "online_steps.csv": "ace54d725ff48f47dc068531d59763ee6740dd08986ee8deb23a69f59923ff94",
+    "reward_by_method.csv": "defddca41d70b8f3dada2111cb30d58ee10d54278f12e9c56faa716f24c061bf",
+    "reward_by_seed.csv": "f4818a541608e1d82f6cb6eb019270d90188f842389ea4d0c15ed859575a863d",
+    "rm_predictions.csv": "efdc4ab1cc86ac5e5e7dd70bcd25c979bcb1fab19dc233cc4e229a31618bcbe1"
+  }
+}

@@ -19,7 +19,7 @@ OpenAssistant 的 DeBERTa-v3-base 奖励模型为每个“问题和回答”输�
 
 在有帮助性样本中，两种方法有 121 次明确选择了不同的回答；奖励模型有 62 次与原标签一致，长度规则有 59 次。换到无害性样本，两者在 105 次分歧中分别命中 47 次和 58 次。两组配对差的区间都跨过零。这批题能展示同一项偏好模型怎样给不同任务排序，要确认平均性能的差异，还需要增加样本。每个子集各有 10 对截短了较早的对话记录，另外有 1 对无害性回答触及长度上限。实验只观察固定候选上的排序，无法据此估计训练后生成策略会怎样变化。
 
-两张 RTX 3090 各处理 256 对，实测总计 11.714 秒。同一批题改用一张 RTX 3090，实测 14.286 秒。512 对的选择全部相同，逐题奖励差最大的数值偏差为 0.00000906。每张卡的 PyTorch 峰值已分配显存为 1,421.9 MiB。一张卡即可复算这批题；本次双卡共节约 2.572 秒。各配置各计时一次，包含加载模型、分词、推理与统计，下载和文件哈希校验单独完成。逐卡用时及环境版本见[单双卡核对记录](../../results/neural/device_comparison.json)。
+在 RTX 3090 上把 512 对回答分片评分，耗时 11.714 秒。单设备顺序完成同一批评分用时 14.286 秒。两种配置的选择逐题相同，奖励差的最大绝对偏差为 0.00000906。峰值已分配显存为每卡 1,421.9 MiB。各计时一次，计入模型加载、分词、推理与统计。详见[设备与运行记录](../../results/neural/device_comparison.json)。
 
 ## 在空闲 GPU 上复现
 
@@ -37,7 +37,7 @@ python experiments/neural/run_gpu.py --model-dir ~/.cache/reward-source-deberta-
 
 汇总数字见 [统计结果](../../results/neural/metrics.json)，逐题得分见 [配对结果](../../results/neural/pair_scores.csv)。项目记录模型来源与官方文件 SHA-256，权重由作者提供。
 
-使用带有 Matplotlib 的 CPU 实验环境可直接绘图。若分别将双卡、单卡的输出存为 `results/neural` 与 `/tmp/reward-source-single`，以下命令可比较两者。
+使用带有 Matplotlib 的 CPU 实验环境可直接绘图。若分别将分片、顺序评分的输出存为 `results/neural` 与 `/tmp/reward-source-single`，以下命令可比较两者。
 
 ```bash
 python experiments/neural/plot_gpu.py --language zh

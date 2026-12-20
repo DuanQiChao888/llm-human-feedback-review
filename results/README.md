@@ -1,5 +1,7 @@
 # 逐题数据与统计口径
 
+[模型规模与 KL 约束](scaling/README.md)汇集 0.5B 与 1.5B 的[排序结果](scaling/comparison/reward_summary.csv)、[达标曲线](scaling/inference/trajectories.csv)、[交互差](scaling/inference/interactions.csv)与[固定复评](scaling/comparison/fixed_15_by_prompt.csv)。
+
 [首页](../README.md) · [实验协议](../experiments/README.md) · [制图与数据来源](../figures/README.md)
 
 三套数据分别以回答对、对话前文和新闻为统计单位。表中涉及的候选、标注和模型版本见 [HH-RLHF 与偏好标注清单](../experiments/data-lock.json)、[HelpSteer2 复算记录](paper_reproduction/reproduction.json)和 [SummEval 输入清单](../experiments/selection_bias/data-lock.json)。下面的命令均从仓库根目录运行。
@@ -77,7 +79,7 @@ print(left, right, [round(x, 2) for x in gap])  # M0 M11 [2.67, -0.75]
 
 对应正文条件与错配正文条件共用各自目标新闻的可见长度。涉及错配的比较按 50 组新闻重抽，每组同时保留两篇。其他对照按 100 篇新闻重抽。固定候选和评分，按种子 731029 重抽 5,000 次，取 2.5% 和 97.5% 分位数。预算与评审对照给出逐项区间，系统剔除另给出 16 个系统的同时区间。
 
-[输入窗口与打分记录](selection_bias/scorer_transfer/run.json) · [数值校验清单](selection_bias/scorer_transfer/reproduction.json) · [估计实现](../experiments/selection_bias/transfer_metrics.py) · [模型推理](../experiments/selection_bias/README.md#双卡评分)
+[输入窗口与打分记录](selection_bias/scorer_transfer/run.json) · [数值校验清单](selection_bias/scorer_transfer/reproduction.json) · [估计实现](../experiments/selection_bias/transfer_metrics.py) · [模型推理](../experiments/selection_bias/README.md#分片评分)
 
 ## HelpSteer2 与 HelpSteer2-Preference
 

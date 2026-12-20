@@ -4,32 +4,40 @@
 
 奖励模型和人选得一样，继续优化它的分数，回答就会更好吗？我们在 HelpSteer2 上训练奖励模型和生成策略，再用 SummEval 的人工评分检验固定候选下的选答收益。这里提供 [24 篇论文的方法图](literature/README.md)、[15 个作者仓库的实现](methods/README.md)和逐题评测记录。
 
-| 数据集 | 样本与对照 |
+| 模型与数据 | 样本与对照 |
 |:--|:--|
-| [Qwen2.5 · 0.5B](#奖励训练) | [五种奖励目标](#奖励训练) × 3 个种子，另有 [三档 KL 约束](#在线策略优化) × 2 个种子，每次更新 200 步 |
+| [Qwen2.5 · 0.5B / 1.5B](#奖励训练) | [五种奖励目标](#奖励训练) × 3 个种子，另有 [三档 KL 约束](#在线策略优化) × 2 个种子。共 30 次奖励训练、12 次在线训练，每次在线训练 200 步 |
 | [SummEval](#摘要选答与人工评价) | 100 篇新闻，每篇 8 份摘要。[候选选择](experiments/selection_bias/README.md)与[评审分歧](results/selection_bias/scorer_transfer/panel_directions.csv) |
 | [HelpSteer2](#属性评分与直接偏好) | 9,125 对回答，含 448 对验证样本。[五项评分](experiments/paper_reproduction/README.md)与[逐票记录](results/helpsteer2_val_annotations.csv) |
 | [HH-RLHF](#跨任务排序) | 512 对测试回答，另留出 4,126 个对话。[同题排序](experiments/comparison/README.md)与[任务迁移](experiments/training_stability/README.md) |
 
 ## 奖励训练
 
-在 352 对有明确胜负的回答上，普通 Bradley–Terry 排序和按偏好强度加权的版本都达到 **64.49%**。逐对比较三个种子的预测，加权改对 53 次，也改错 53 次。83 对回答至少有一次改选，只有 2 对在三个种子下都改选。
+把 0.5B 换成 1.5B 后，五种目标的平均吻合率提高了 **1.42–3.79 个百分点**。看标准 BT，三个种子合计改选 247 次，其中 131 次改对、116 次改错。与人一致的选择净增 15 次。
 
 <p align="center">
-  <a href="results/p0_analysis/README.md#偏好强度"><img src="results/p0_analysis/rm.png" width="710" alt="五种奖励目标的人工偏好吻合率及各随机种子下的改选方向"></a>
+  <a href="results/scaling/README.md#偏好排序"><img src="results/scaling/inference/scale_rm.png" width="710" alt="HelpSteer2 上五种奖励目标的吻合率和跨规模改选方向"></a>
 </p>
 
-[模型与数据](experiments/p0/README.md)　·　[逐对预测](results/p0/rm_predictions.csv)　·　[配对区间与平局判决](results/p0_analysis/README.md#平局判决)
+[训练与复现](experiments/scaling/README.md)　·　[配对区间](results/scaling/comparison/reward_summary.csv)　·　[加权与偏好强度](results/scaling/inference/strength.csv)　·　[逐对预测](results/scaling/rm_predictions.csv)
 
 ## 在线策略优化
 
-要求模型用不超过 40 个英文单词回答。弱、中两档约束下，初始达标的 34 条提示中有 **32 条**在四次训练后都得到更高的奖励和复评分，却都超过了字数上限。生成器能看到这条系统指令，两套评分器只接收问题和回答。
+当 β 从 0.01 增至 0.20，第 200 步的 40 词达标率在 0.5B 上从 0 升至 **25%**，在 1.5B 上从 0 升至 **75%**。弱约束下，1.5B 到第 120 步才首次跌破半数，最终仍全部超长。
 
 <p align="center">
-  <a href="results/p0_analysis/README.md#短答约束"><img src="results/p0_analysis/online.png" width="745" alt="留出集上训练奖励、另一奖励模型的有用性评分和 40 词达标率"></a>
+  <a href="results/scaling/README.md#模型规模与-kl-约束"><img src="results/scaling/inference/scale_curves.png" width="740" alt="三档 KL 约束下两种模型的 40 词达标率，虚线为 0.5B，实线为 1.5B"></a>
 </p>
 
-[训练代码](experiments/p0/online.py)　·　[66 个评测点](results/p0/heldout_checkpoints.csv)　·　[逐题复算](results/p0_analysis/README.md#复算)　·　[超长与截断](results/p0_analysis/budget.png)
+[交互比较](results/scaling/inference/interactions.csv)　·　[截断与超长](results/scaling/README.md#停止条件)　·　[固定评分器复核](results/scaling/README.md#同一批回答换一套评分器)　·　[0.5B 实验](results/p0_analysis/README.md)
+
+弱约束下，每种规模各有 96 份回答。换到 1.5B 后，被截断的回答从 94 份降到 29 份，自行结束但超长的回答从 2 份增加到 67 份。两种规模都收到了最多 40 词的系统指令。两套评分器只读取问题和回答。
+
+<p align="center">
+  <a href="results/scaling/comparison/fixed_15_by_prompt.csv"><img src="results/scaling/inference/scale_fixed.png" width="710" alt="固定 1.5B 评分器复评两个生成模型，后期在相同回答上比较两种评价器"></a>
+</p>
+
+将同一批 0.5B 的弱约束回答交给不同模型复评，从第 120 步到第 200 步，0.5B 有用性评分下降 0.039，1.5B 有用性评分上升 0.055。[逐题复核](results/scaling/README.md#同一批回答换一套评分器)给出观察区间和判分条件。
 
 ## 摘要选答与人工评价
 
@@ -176,11 +184,14 @@ HH-RLHF 的有用性与无害性任务各固定 256 对回答。用同一种词�
 
 ## 复现指南
 
+实验平台配备 6 张 RTX 3090（每张 24 GB）。[跨规模比较](results/scaling/README.md)包含 38,400 条训练轨迹对应的逐步统计、6,336 条留出评测和配对区间。
+
 从仓库根目录运行。第一条命令用 Python 标准库核对发布文件的 SHA-256。安装 NumPy 后即可离线重算各组统计量和置信区间。
 
 ```bash
 python experiments/verify_results.py --all
 python experiments/p0/verify.py
+python experiments/scaling/verify.py
 python -m pip install numpy==2.1.3
 python experiments/paper_reproduction/run.py --verify
 python experiments/comparison/summarize.py --verify
@@ -192,10 +203,10 @@ python experiments/selection_bias/system_sensitivity.py --verify
 
 | 从头运行 | 输入和环境 |
 |:--|:--|
-| [奖励与策略训练](experiments/p0/README.md) · [配对分析](results/p0_analysis/README.md) | 训练需要 CUDA。复算配对统计及作图只需 CPU |
+| [0.5B](experiments/p0/README.md) · [1.5B 与固定复评](experiments/scaling/README.md) · [配对分析](results/scaling/README.md#复算) | 训练需要 CUDA。复算配对统计及作图只需 CPU |
 | [重建论文图 1](experiments/paper_reproduction/README.md) · [长度与逐票统计](experiments/README.md) | Python 3.10+，首次下载固定版本的标注 |
 | [训练排序器](experiments/comparison/README.md) · [更换训练样本](experiments/training_stability/README.md) | [固定依赖](experiments/comparison/requirements-cpu.txt)、HH-RLHF 两个基础子集 |
-| [对话奖励打分](experiments/neural/README.md) · [摘要双卡评分](experiments/selection_bias/README.md#双卡评分) | CUDA、锁定的模型权重和输入版本，评分结果与汇总分开保存 |
+| [对话奖励打分](experiments/neural/README.md) · [摘要分片评分](experiments/selection_bias/README.md#分片评分) | CUDA、锁定的模型权重和输入版本，评分结果与汇总分开保存 |
 | [绘制实验图](figures/README.md) · [首页缩略图](figures/overview/build.py) | Matplotlib 和中文字体，数据取自 [results](results/README.md) |
 
 [持续集成](.github/workflows/verify-results.yml)在每次推送和拉取请求中核验结果。原创代码采用 [MIT 许可](LICENSE)。[论文图版](figures/papers/README.md)、[上游代码](upstream/README.md)、数据和模型的授权以各自发布页为准。
