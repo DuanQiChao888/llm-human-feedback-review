@@ -2,6 +2,8 @@
 
 | 图 | 数据来源与统计单位 | 原始材料 |
 |---|---|---|
+| [排序与改选](../results/p0_analysis/rm.png) | HelpSteer2，352 对严格偏好，三个训练种子 | [预测](../results/p0/rm_predictions.csv) · [绘图](../experiments/p0_analysis/plot.py) |
+| [在线训练](../results/p0_analysis/online.png) · [长度分解](../results/p0_analysis/budget.png) | 48 条留出提示，三档 KL 约束，每档两个训练种子 | [逐题记录](../results/p0/heldout_values.csv) · [配对分析](../results/p0_analysis/README.md) |
 | [InstructGPT 训练流程](rlhf.svg) | 依据 Ouyang 等的 InstructGPT 图 2 重绘 | [绘图脚本](draw_methods.py) · [作者原文](https://arxiv.org/abs/2203.02155) |
 | [分差与成对选择概率](pair.svg) | Bradley–Terry 模型在分差 −2、0、2 时的理论选择概率 | [绘图脚本](draw_methods.py) |
 | [PRISM 的组内评分极差](prism.svg) | Kirk 等附录 S.5 图 29。不同参与者 40 组，同一参与者 44 组 | [绘图脚本](draw_methods.py) · [逐篇图解](../literature/README.md#paper-15) |

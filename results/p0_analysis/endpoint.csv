@@ -1,0 +1,4 @@
+arm,beta,pass40_0,pass40,lost,lost_both_up,truncated,over_finished
+medium,0.050000000,68,0,68,66,81,15
+strong,0.200000000,68,24,44,40,23,49
+weak,0.010000000,68,0,68,66,94,2

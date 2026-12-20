@@ -2,13 +2,34 @@
 
 [![复算状态](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml/badge.svg?branch=main)](https://github.com/DuanQiChao888/llm-human-feedback-review/actions/workflows/verify-results.yml)　[论文图解](literature/README.md)　·　[作者实现](methods/README.md)　·　[逐题数据](results/README.md)　·　[复现指南](#复现指南)　·　[图表索引](figures/README.md)
 
-本项目研究大语言模型如何从人类偏好中学习排序，以及奖励最高的回答在独立评审中得分如何。项目收录 [24 篇论文的方法图](literature/README.md)与 [15 个作者仓库的实现](methods/README.md)。下列分析使用已发布的回答和评审记录，保留逐题得分与配对结果。
+奖励模型和人选得一样，继续优化它的分数，回答就会更好吗？我们在 HelpSteer2 上训练奖励模型和生成策略，再用 SummEval 的人工评分检验固定候选下的选答收益。这里提供 [24 篇论文的方法图](literature/README.md)、[15 个作者仓库的实现](methods/README.md)和逐题评测记录。
 
 | 数据集 | 样本与对照 |
 |:--|:--|
+| [Qwen2.5 · 0.5B](#奖励训练) | [五种奖励目标](#奖励训练) × 3 个种子，另有 [三档 KL 约束](#在线策略优化) × 2 个种子，每次更新 200 步 |
 | [SummEval](#摘要选答与人工评价) | 100 篇新闻，每篇 8 份摘要。[候选选择](experiments/selection_bias/README.md)与[评审分歧](results/selection_bias/scorer_transfer/panel_directions.csv) |
 | [HelpSteer2](#属性评分与直接偏好) | 9,125 对回答，含 448 对验证样本。[五项评分](experiments/paper_reproduction/README.md)与[逐票记录](results/helpsteer2_val_annotations.csv) |
 | [HH-RLHF](#跨任务排序) | 512 对测试回答，另留出 4,126 个对话。[同题排序](experiments/comparison/README.md)与[任务迁移](experiments/training_stability/README.md) |
+
+## 奖励训练
+
+在 352 对有明确胜负的回答上，普通 Bradley–Terry 排序和按偏好强度加权的版本都达到 **64.49%**。逐对比较三个种子的预测，加权改对 53 次，也改错 53 次。83 对回答至少有一次改选，只有 2 对在三个种子下都改选。
+
+<p align="center">
+  <a href="results/p0_analysis/README.md#偏好强度"><img src="results/p0_analysis/rm.png" width="710" alt="五种奖励目标的人工偏好吻合率及各随机种子下的改选方向"></a>
+</p>
+
+[模型与数据](experiments/p0/README.md)　·　[逐对预测](results/p0/rm_predictions.csv)　·　[配对区间与平局判决](results/p0_analysis/README.md#平局判决)
+
+## 在线策略优化
+
+要求模型用不超过 40 个英文单词回答。弱、中两档约束下，初始达标的 34 条提示中有 **32 条**在四次训练后都得到更高的奖励和复评分，却都超过了字数上限。生成器能看到这条系统指令，两套评分器只接收问题和回答。
+
+<p align="center">
+  <a href="results/p0_analysis/README.md#短答约束"><img src="results/p0_analysis/online.png" width="745" alt="留出集上训练奖励、另一奖励模型的有用性评分和 40 词达标率"></a>
+</p>
+
+[训练代码](experiments/p0/online.py)　·　[66 个评测点](results/p0/heldout_checkpoints.csv)　·　[逐题复算](results/p0_analysis/README.md#复算)　·　[超长与截断](results/p0_analysis/budget.png)
 
 ## 摘要选答与人工评价
 
@@ -159,6 +180,7 @@ HH-RLHF 的有用性与无害性任务各固定 256 对回答。用同一种词�
 
 ```bash
 python experiments/verify_results.py --all
+python experiments/p0/verify.py
 python -m pip install numpy==2.1.3
 python experiments/paper_reproduction/run.py --verify
 python experiments/comparison/summarize.py --verify
@@ -170,6 +192,7 @@ python experiments/selection_bias/system_sensitivity.py --verify
 
 | 从头运行 | 输入和环境 |
 |:--|:--|
+| [奖励与策略训练](experiments/p0/README.md) · [配对分析](results/p0_analysis/README.md) | 训练需要 CUDA。复算配对统计及作图只需 CPU |
 | [重建论文图 1](experiments/paper_reproduction/README.md) · [长度与逐票统计](experiments/README.md) | Python 3.10+，首次下载固定版本的标注 |
 | [训练排序器](experiments/comparison/README.md) · [更换训练样本](experiments/training_stability/README.md) | [固定依赖](experiments/comparison/requirements-cpu.txt)、HH-RLHF 两个基础子集 |
 | [对话奖励打分](experiments/neural/README.md) · [摘要双卡评分](experiments/selection_bias/README.md#双卡评分) | CUDA、锁定的模型权重和输入版本，评分结果与汇总分开保存 |

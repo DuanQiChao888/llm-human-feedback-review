@@ -1,0 +1,15 @@
+{
+  "bootstrap_seed": 15017,
+  "draws": 10000,
+  "sha256": {
+    "accuracy_pp.csv": "549f801925d731b412cf52de4317ac8eed07eec6abad4fa7e2bcfa69f0b39cf2",
+    "switch_by_seed.csv": "4fd3567385d482626ef0bebb407162624e7bc7f27a05fc656eba2c9f83aea7ba",
+    "switch_by_strength.csv": "371c9c2c5122c15a5955a761cf2e378d4e5f49842f4085d33f9aeb871c63f8bd",
+    "switch_by_pair.csv": "da47ec09687a413923221615c41255d79d1d4b15c4972a5c29681d9ce3127211",
+    "same_prompts.csv": "5943a94157a19927d194ef07a57f7480c28ccfb069cbe5ed3e15729d0afe3a7f",
+    "curves.csv": "2ae290fe7b8b51b088e5bb7db9161d8793cac2c0e998e7ff3ee5dbdd4e352993",
+    "paired_counts.csv": "4244c2d281d5dba45731b56b9a589732de52f4492739fc7430d2ded1f9e1553e",
+    "endpoint.csv": "2a051759dfae4a5d71a1e645a27e08ff857e8c7211e0315f078a277052bd8151",
+    "contrasts.csv": "6206d8ac04ed6d9ddde6a009d75d9ad1f6a570976f3b998da25733f528af1dcc"
+  }
+}

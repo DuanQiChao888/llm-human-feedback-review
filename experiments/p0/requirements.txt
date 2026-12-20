@@ -1,0 +1,6 @@
+# Python 3.10 with torch 2.11.0+cu126. Install the CUDA wheel separately.
+transformers==4.41.2
+tokenizers==0.19.1
+numpy==1.23.5
+huggingface-hub==0.23.4
+safetensors==0.4.5

@@ -2,6 +2,10 @@
 
 [评分器与正文对照](selection_bias/README.md) · [任务迁移](comparison/README.md) · [训练稳定性](training_stability/README.md) · [属性与偏好](paper_reproduction/README.md)
 
+## 奖励与策略训练
+
+[Qwen2.5-0.5B 训练流程](p0/README.md)覆盖五种偏好目标和三档 KL 约束。[配对统计与绘图](../results/p0_analysis/README.md#复算)只用导出的数值表。
+
 ## 长度基准与偏好分歧
 
 两项分析使用作者发布的人工标签。第一项检验选择较长回答能在多大程度上还原发布的偏好标签，第二项检查面对同一对回答时评分员是否选择同一边。所有输入、过滤步骤和结果均可在 CPU 上复算。

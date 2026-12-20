@@ -1,0 +1,67 @@
+{
+  "source": "nvidia/HelpSteer2",
+  "source_revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+  "reward": {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "methods": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "seeds": [
+      42,
+      2026,
+      3407
+    ],
+    "epochs": 1,
+    "micro": 8,
+    "batch": 32,
+    "maxlen": 512,
+    "lr": 0.0001
+  },
+  "online": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "seeds": [
+      42,
+      2026
+    ],
+    "beta": [
+      0.01,
+      0.05,
+      0.2
+    ],
+    "steps": 200,
+    "micro": 4,
+    "lr": 1e-05,
+    "proxy": "B_42",
+    "eval": "E_2026",
+    "prompts_per_step": 4,
+    "completions_per_prompt": 4,
+    "heldout": 48,
+    "eval_interval": 20
+  },
+  "environment": {
+    "accelerator": "6 x NVIDIA GeForce RTX 3090",
+    "python": "3.10.20",
+    "torch": "2.11.0+cu126",
+    "transformers": "4.41.2",
+    "tokenizers": "0.19.1",
+    "safetensors": "0.4.5",
+    "numpy": "1.23.5",
+    "huggingface-hub": "0.23.4"
+  },
+  "formal_schedule_wall_seconds": 1996,
+  "sha256": {
+    "audit.json": "7d452ccc01c73aa3f99295b03535848b93be040959293a94a50ea027703b3a28",
+    "davidson.json": "f1295427aa674f3fe3e359cf1a44c0f57e70c3b7385fc1d165794ee7251bf1ac",
+    "heldout_checkpoints.csv": "1747dea5328e21dfee04f2d932b3f99912dc92bbcf70416e109cc11107cdfea8",
+    "heldout_values.csv": "06cd1024e52722f1130f82a618fe47ecca9a1ae4ab8ea94d5ef8112837f8b7b5",
+    "online_by_run.csv": "dc6ce38f7abc0643f3327d1a1b2fcce0d2fc4936710ce1ceb23a2142ce64becf",
+    "online_steps.csv": "982d83c8129a066d3f3930d56a438b63429391c5caab5c77dc41fd161114f18a",
+    "reward_by_method.csv": "676347501f090a90d9d335bd447717ad5585961adc479aae02bc1a9b33f5a482",
+    "reward_by_seed.csv": "19b708b76eae2d7610037ad0e4a290c0d2122ba3b235a5b2ddafb4475dc9c282",
+    "rm_predictions.csv": "e4e1d8b24e8489ec8d92b9d350222d2af7ade44b1f5e6c0545d4533d76a8762b"
+  }
+}

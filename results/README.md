@@ -4,6 +4,10 @@
 
 三套数据分别以回答对、对话前文和新闻为统计单位。表中涉及的候选、标注和模型版本见 [HH-RLHF 与偏好标注清单](../experiments/data-lock.json)、[HelpSteer2 复算记录](paper_reproduction/reproduction.json)和 [SummEval 输入清单](../experiments/selection_bias/data-lock.json)。下面的命令均从仓库根目录运行。
 
+## 奖励与策略训练
+
+[逐对预测](p0/rm_predictions.csv)以方法、训练种子和回答对编号为键。[在线评测](p0/heldout_values.csv)以 KL 档位、种子、更新步和提示编号为键。[统计结果](p0_analysis/README.md)按回答对或提示配对，保留各种子间的关联。
+
 ## SummEval
 
 每篇新闻有 8 份固定摘要。按 `article_id` 与 `system_id` 两列连接[候选与评分](selection_bias/candidates.csv)和 [DeBERTa 打分](selection_bias/scorer_transfer/scores.csv)，得到同一批 800 份摘要的奖励与人工评分。两份表内的词元数分别由各自的分词器给出。

@@ -16,6 +16,8 @@ RELEASE_GROUPS = (
     "selection_bias",
     "selection_bias/scorer_transfer",
     "training_stability",
+    "p0",
+    "p0_analysis",
 )
 
 
